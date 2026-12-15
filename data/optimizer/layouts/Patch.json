@@ -1,0 +1,565 @@
+{
+ "format": "isom-optimized-layout",
+ "version": 1,
+ "batch": "Patch",
+ "key": "inner:16:8",
+ "pieces": 25,
+ "w": 10,
+ "h": 9,
+ "tiles": 90,
+ "clicks": [[3,3,"B"],[4,0,"B"],[0,2,"B"],[2,4,"P"],[4,8,"B"],[5,5,"B"],[2,6,"B"],[2,8,"P"],[0,8,"B"]],
+ "roles": {
+  "B": "the brush",
+  "P": "its parent brush (the field the map starts as)"
+ },
+ "source": "data/optimizer/progress/Patch/10x9_s2.json",
+ "worksFor": [
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "Mud",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Mud",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "Grass",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Grass",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,6]],
+    [[4,0,6]],
+    [[0,2,6]],
+    [[2,4,2]],
+    [[4,8,6]],
+    [[5,5,6]],
+    [[2,6,6]],
+    [[2,8,2]],
+    [[0,8,6]]
+   ]
+  },
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "High Grass",
+   "parent": "High Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Grass",
+    "P": "High Dirt"
+   },
+   "strokes": [[[3,3,7]],
+    [[4,0,7]],
+    [[0,2,7]],
+    [[2,4,3]],
+    [[4,8,7]],
+    [[5,5,7]],
+    [[2,6,7]],
+    [[2,8,3]],
+    [[0,8,7]]
+   ]
+  },
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "Asphalt",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Asphalt",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,14]],
+    [[4,0,14]],
+    [[0,2,14]],
+    [[2,4,2]],
+    [[4,8,14]],
+    [[5,5,14]],
+    [[2,6,14]],
+    [[2,8,2]],
+    [[0,8,14]]
+   ]
+  },
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Dark Platform",
+   "parent": "Platform",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Dark Platform",
+    "P": "Platform"
+   },
+   "strokes": [[[3,3,11]],
+    [[4,0,11]],
+    [[0,2,11]],
+    [[2,4,3]],
+    [[4,8,11]],
+    [[5,5,11]],
+    [[2,6,11]],
+    [[2,8,3]],
+    [[0,8,11]]
+   ]
+  },
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Plating",
+   "parent": "Platform",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Plating",
+    "P": "Platform"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,3]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,3]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Solar Array",
+   "parent": "Platform",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Solar Array",
+    "P": "Platform"
+   },
+   "strokes": [[[3,3,7]],
+    [[4,0,7]],
+    [[0,2,7]],
+    [[2,4,3]],
+    [[4,8,7]],
+    [[5,5,7]],
+    [[2,6,7]],
+    [[2,8,3]],
+    [[0,8,7]]
+   ]
+  },
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "High Plating",
+   "parent": "High Platform",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Plating",
+    "P": "High Platform"
+   },
+   "strokes": [[[3,3,6]],
+    [[4,0,6]],
+    [[0,2,6]],
+    [[2,4,5]],
+    [[4,8,6]],
+    [[5,5,6]],
+    [[2,6,6]],
+    [[2,8,5]],
+    [[0,8,6]]
+   ]
+  },
+  {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Substructure Plating",
+   "parent": "Substructure",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Substructure Plating",
+    "P": "Substructure"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Plating",
+   "parent": "Floor",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Plating",
+    "P": "Floor"
+   },
+   "strokes": [[[3,3,5]],
+    [[4,0,5]],
+    [[0,2,5]],
+    [[2,4,3]],
+    [[4,8,5]],
+    [[5,5,5]],
+    [[2,6,5]],
+    [[2,8,3]],
+    [[0,8,5]]
+   ]
+  },
+  {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Substructure Panels",
+   "parent": "Substructure",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Substructure Panels",
+    "P": "Substructure"
+   },
+   "strokes": [[[3,3,8]],
+    [[4,0,8]],
+    [[0,2,8]],
+    [[2,4,2]],
+    [[4,8,8]],
+    [[5,5,8]],
+    [[2,6,8]],
+    [[2,8,2]],
+    [[0,8,8]]
+   ]
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "Lava",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Lava",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,3]],
+    [[4,0,3]],
+    [[0,2,3]],
+    [[2,4,2]],
+    [[4,8,3]],
+    [[5,5,3]],
+    [[2,6,3]],
+    [[2,8,2]],
+    [[0,8,3]]
+   ]
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "Broken Rock",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Broken Rock",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,9]],
+    [[4,0,9]],
+    [[0,2,9]],
+    [[2,4,2]],
+    [[4,8,9]],
+    [[5,5,9]],
+    [[2,6,9]],
+    [[2,8,2]],
+    [[0,8,9]]
+   ]
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "High Lava",
+   "parent": "High Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Lava",
+    "P": "High Dirt"
+   },
+   "strokes": [[[3,3,5]],
+    [[4,0,5]],
+    [[0,2,5]],
+    [[2,4,4]],
+    [[4,8,5]],
+    [[5,5,5]],
+    [[2,6,5]],
+    [[2,8,4]],
+    [[0,8,5]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Mud",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Mud",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Jungle",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Jungle",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,8]],
+    [[4,0,8]],
+    [[0,2,8]],
+    [[2,4,2]],
+    [[4,8,8]],
+    [[5,5,8]],
+    [[2,6,8]],
+    [[2,8,2]],
+    [[0,8,8]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "High Jungle",
+   "parent": "High Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Jungle",
+    "P": "High Dirt"
+   },
+   "strokes": [[[3,3,10]],
+    [[4,0,10]],
+    [[0,2,10]],
+    [[2,4,3]],
+    [[4,8,10]],
+    [[5,5,10]],
+    [[2,6,10]],
+    [[2,8,3]],
+    [[0,8,10]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Dried Mud",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Dried Mud",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Sand Dunes",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Sand Dunes",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,8]],
+    [[4,0,8]],
+    [[0,2,8]],
+    [[2,4,2]],
+    [[4,8,8]],
+    [[5,5,8]],
+    [[2,6,8]],
+    [[2,8,2]],
+    [[0,8,8]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "High Sand Dunes",
+   "parent": "High Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Sand Dunes",
+    "P": "High Dirt"
+   },
+   "strokes": [[[3,3,10]],
+    [[4,0,10]],
+    [[0,2,10]],
+    [[2,4,3]],
+    [[4,8,10]],
+    [[5,5,10]],
+    [[2,6,10]],
+    [[2,8,3]],
+    [[0,8,10]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Moguls",
+   "parent": "Snow",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Moguls",
+    "P": "Snow"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Dirt",
+   "parent": "Snow",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Dirt",
+    "P": "Snow"
+   },
+   "strokes": [[[3,3,8]],
+    [[4,0,8]],
+    [[0,2,8]],
+    [[2,4,2]],
+    [[4,8,8]],
+    [[5,5,8]],
+    [[2,6,8]],
+    [[2,8,2]],
+    [[0,8,8]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "High Dirt",
+   "parent": "High Snow",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Dirt",
+    "P": "High Snow"
+   },
+   "strokes": [[[3,3,10]],
+    [[4,0,10]],
+    [[0,2,10]],
+    [[2,4,3]],
+    [[4,8,10]],
+    [[5,5,10]],
+    [[2,6,10]],
+    [[2,8,3]],
+    [[0,8,10]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Mud",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Mud",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,4]],
+    [[4,0,4]],
+    [[0,2,4]],
+    [[2,4,2]],
+    [[4,8,4]],
+    [[5,5,4]],
+    [[2,6,4]],
+    [[2,8,2]],
+    [[0,8,4]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Crushed Rock",
+   "parent": "Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "Crushed Rock",
+    "P": "Dirt"
+   },
+   "strokes": [[[3,3,8]],
+    [[4,0,8]],
+    [[0,2,8]],
+    [[2,4,2]],
+    [[4,8,8]],
+    [[5,5,8]],
+    [[2,6,8]],
+    [[2,8,2]],
+    [[0,8,8]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "High Crushed Rock",
+   "parent": "High Dirt",
+   "pieces": "25/25",
+   "mapping": {
+    "B": "High Crushed Rock",
+    "P": "High Dirt"
+   },
+   "strokes": [[[3,3,10]],
+    [[4,0,10]],
+    [[0,2,10]],
+    [[2,4,3]],
+    [[4,8,10]],
+    [[5,5,10]],
+    [[2,6,10]],
+    [[2,8,3]],
+    [[0,8,10]]
+   ]
+  }
+ ],
+ "failsFor": []
+}

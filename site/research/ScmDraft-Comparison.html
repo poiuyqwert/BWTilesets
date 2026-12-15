@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScmDraft 2 vs Chkdraft: ISOM implementation comparison</title>
+<!-- Built by tools/build_site.py from research/ScmDraft-Comparison.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / ScmDraft 2 vs Chkdraft: ISOM implementation comparison</div>
+<h1 id="scmdraft-2-vs-chkdraft-isom-implementation-comparison">ScmDraft 2 vs Chkdraft: ISOM implementation comparison</h1>
+<p><code>ScmDraft2-Isom/</code> is a local snapshot of ScmDraft 2's ISOM code, not part of this repository: <code>CIsoMap.cpp/.h</code> (painting, propagation, tile conversion, resize), <code>MapIsomData.cpp/.h</code> (the rect grid and the first-step table) and <code>CIsoTables.h</code> (hardcoded per-tileset tables). This document compares it with Chkdraft, which the rest of these docs use as the reference (<a href="../docs/ISOM.html">ISOM.md</a>).</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-function-map">1. Function map</a></li><li><a href="#2-the-hardcoded-tables-equal-the-cv5-derived-ones">2. The hardcoded tables equal the CV5-derived ones</a></li><li><a href="#3-rule-for-custom-tilesets">3. Rule for custom tilesets</a></li><li><a href="#4-differences">4. Differences</a></li><li><a href="#5-behaviour-both-share-that-the-other-docs-missed">5. Behaviour both share that the other docs missed</a></li><li><a href="#6-not-covered-by-the-snapshot">6. Not covered by the snapshot</a></li></ul></nav>
+<p>Paths: <code>scm/</code> is that <code>ScmDraft2-Isom/</code> folder, <code>mc/</code> is <code>Chkdraft/src/mapping_core/</code>.</p>
+<p><strong>Summary.</strong></p>
+<ul>
+<li>Chkdraft's ISOM code is a near line-by-line port of ScmDraft's. The algorithms are the same, so everything <a href="../docs/ISOM.html">ISOM.md</a> §6 says about Chkdraft also describes ScmDraft, apart from the differences in §4.</li>
+<li>ScmDraft hardcodes the isomLinks tables. Chkdraft builds them from the CV5. The JS port's builder reproduces ScmDraft's tables exactly for all 8 tilesets (§2).</li>
+<li>So ScmDraft ignores CV5 link and shape edits when it propagates. That puts a stricter rule on custom tilesets (§3).</li>
+</ul>
+<hr />
+<h2 id="1-function-map">1. Function map</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ScmDraft (<code>scm/</code>)</th>
+<th>Chkdraft (<code>mc/</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CIsoMap::PlaceTerrain</code> / <code>InternalPlaceIsom</code></td>
+<td><code>Scenario::placeIsomTerrain</code> (<code>scenario.cpp:4231</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::SetDiamondIsom</code> / <code>SetTileIsom</code></td>
+<td><code>setDiamondIsomValues</code> / <code>setIsomValue</code> (<code>scenario.cpp:7895-7920</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::GetDiamondNeedsUpdate</code> / <code>EnqueueTileUpdate</code></td>
+<td><code>diamondNeedsUpdate</code></td>
+</tr>
+<tr>
+<td><code>CIsoMap::SearchForMatch</code></td>
+<td><code>radiallyUpdateTerrain</code> + <code>findBestMatchIsomValue</code> + <code>searchForBestMatch</code> (<code>scenario.cpp:7958-8026</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::PrepareSearchNode</code></td>
+<td><code>loadNeighborInfo</code></td>
+</tr>
+<tr>
+<td><code>CIsoMap::TestIsomValue</code></td>
+<td><code>countNeighborMatches</code></td>
+</tr>
+<tr>
+<td><code>CIsoMap::FinalizeTerrain</code> / <code>InternalFinalizeTerrain</code></td>
+<td><code>updateTilesFromIsom</code> (<code>scenario.cpp:4301</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::PlaceFinalTerrain</code></td>
+<td><code>updateTileFromIsom</code> (<code>scenario.cpp:454</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::MakeHash</code> / <code>GetTileHash</code></td>
+<td><code>IsomRect::getHash</code> (<code>chk.h:259</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::FinalizeResize</code></td>
+<td><code>Scenario::resizeIsom</code> (<code>scenario.cpp:4319</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoMap::CopyFrom</code> / <code>MapIsomData::CopyFrom</code></td>
+<td><code>Scenario::copyIsomFrom</code> (<code>scenario.cpp:4272</code>)</td>
+</tr>
+<tr>
+<td><code>MapIsomData::GenerateMatchPathTable</code></td>
+<td><code>Tiles::populateTerrainTypeMap</code> (<code>sc.cpp:1762</code>)</td>
+</tr>
+<tr>
+<td><code>MapIsomData::IsomRect</code> (<code>ISOM_FLAG_EDITED</code> 0x0001, <code>ISOM_FLAG_SKIPPED</code> 0x8000)</td>
+<td><code>Chk::IsomRect</code> (<code>Modified</code>, <code>Visited</code>)</td>
+</tr>
+<tr>
+<td><code>CIsoTables.h</code>: <code>*IsomTbl</code>, <code>*MatchTbl</code>, <code>*IndexToIsom</code></td>
+<td>isomLinks from <code>generateIsomLinks</code>; <code>compressedTerrainTypeMaps</code>; <code>TerrainTypeInfo.isomValue</code></td>
+</tr>
+<tr>
+<td><code>CTileset::GetHashArray</code>, <code>GetRandomSubtile</code>, group-side link keys</td>
+<td><code>Tiles::loadIsom</code>, <code>IsomCache::getRandomSubtile</code>. <strong>Not in the snapshot</strong>, so ScmDraft's version can't be checked.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are the same in both editors (checked by reading both):</p>
+<ul>
+<li><strong>Rects:</strong> the rect layout and quadrant flags (<code>EdgeFlags</code>; <code>SetIsomValue</code> writes <code>(v&lt;&lt;4) | (dir&lt;&lt;2) | (sub&lt;&lt;1)</code>), and the diamond → rect projection.</li>
+<li><strong>Editor flags:</strong> the Modified editor flag is bit 0 of <code>rect.left</code>, and a rect's map tiles are regenerated when <code>left | right</code> has it.</li>
+<li><strong>Footprint:</strong> a square of brush size N, shifted for even brush sizes, with only the diamonds on its outer border queuing neighbours.</li>
+<li><strong>Search:</strong> the three propagation scan starts, the <code>countNeighborMatches</code> rules (LinkIds ≥ 255 need the same terrain type), strict <code>&gt;</code> so the earliest isomLinks row wins ties, and &quot;best == previous value → stop&quot;.</li>
+<li><strong>First-step table:</strong> the BFS that builds it, one <code>from</code> terrain type at a time from high to low.</li>
+<li><strong>Resize:</strong> the sort order of the border diamonds (<code>x+y</code>, then <code>|x−y|</code>, then <code>x</code>).</li>
+<li><strong>Tile conversion:</strong> skip the rect grid's last column and last map row; prefer the stack variant whose stack top fits the CV5 group above; walk up the stack; re-apply the slot at the top; walk down, recomputing the link key where the stack breaks; keep the existing right half unless the rect's link key was recomputed.</li>
+</ul>
+<h2 id="2-the-hardcoded-tables-equal-the-cv5-derived-ones">2. The hardcoded tables equal the CV5-derived ones</h2>
+<p>ScmDraft's isomLinks rows are 13 DWORDs:</p>
+<pre><code>[type, NW.right, NW.bottom, NW.linkId, NE.left, NE.bottom, NE.linkId,
+       SE.left,  SE.top,    SE.linkId, SW.top,  SW.right,  SW.linkId]
+</code></pre>
+<ul>
+<li>Links are read at <code>dir*3 + sub + 1</code>, with <code>dir</code> from the quadrant flags' upper two bits (rect side bits 2–3) and <code>sub</code> from rect side bit 1.</li>
+<li>LinkIds are read at <code>(dir+1)*3</code>.</li>
+<li>This is Chkdraft's <code>ShapeLinks</code> layout, in the same quadrant order.</li>
+</ul>
+<p><strong>Comparison.</strong> The vanilla CV5s were run through <code>core.js</code>'s <code>buildTables</code> and compared with <code>CIsoTables.h</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>isomLinks rows</th>
+<th>isomLinks row words</th>
+<th><code>IndexToIsom</code> vs <code>TerrainTypeInfo.isomValue</code></th>
+<th><code>MatchTbl</code> vs adjacency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>125</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>150</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>106</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>125</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Jungle</td>
+<td>185</td>
+<td>identical</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Desert / Ice / Twilight</td>
+<td>185</td>
+<td>identical to Jungle's</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>ScmDraft's own comment says the tables &quot;can probably be generated algorithmically&quot;. Chkdraft's <code>generateIsomLinks</code> and its post-passes do exactly that.</li>
+<li>The JS port's table builder now agrees with a second, independent source.</li>
+<li>ScmDraft uses Jungle's <em>whole</em> table set for Desert, Ice and Twilight (<code>TileSetIsomMatchingData</code> entries 5–7). Chkdraft only shares the adjacency map and builds the isomLinks rows from each CV5. The isomLinks rows come out the same, so on vanilla data the two editors agree.</li>
+</ul>
+<p><strong>Reproducing.</strong> Run this from <code>tools/</code>, with <code>SCM</code> set to the <code>ScmDraft2-Isom/</code> folder:</p>
+<pre><code class="language-js">// node
+const fs=require('fs'),{I,ctx}=require('./ctx.js');
+const src=fs.readFileSync(process.env.SCM+'/CIsoTables.h','utf8'), arr={};
+for(const m of src.matchAll(/DWORD (\w+)\[\]\s*=\s*\{([^}]*)\}/g))
+  arr[m[1]]=m[2].split(',').map(s=&gt;s.trim()).filter(Boolean).map(s=&gt;parseInt(s,16));
+const J=['JungleIsomData','JungleMatchTbl','JungleIndexToIsom'];
+const scm={badlands:['BadlandsIsomTbl','BadlandsMatchTbl','BadlandsIndexToIsom'],
+  platform:['SpaceIsoTbl','SpaceMatchTbl','SpaceIndexToIsom'],install:['InstallIsoTable','InstallMatchTbl','InstallIndexToIsom'],
+  ashworld:['AshworldIsoTbl','AshworldMatchTbl','AshworldIndexToIsom'],jungle:J,Desert:J,Ice:J,Twilight:J};
+for(const k in scm){
+  const ts=ctx.TILESETS[k],tb=ctx.TABLES[ts.table];
+  const T=I.buildTables(ts.groups,JSON.parse(JSON.stringify(tb.types)),tb.adjacency);
+  const [it,mt,ix]=scm[k].map(n=&gt;arr[n]);
+  const rows=T.rows.map(c=&gt;[c.tt,c.tl.right,c.tl.bottom,c.tl.id,c.tr.left,c.tr.bottom,c.tr.id,
+    c.br.left,c.br.top,c.br.id,c.bl.top,c.bl.right,c.bl.id].map(v=&gt;v||0)).flat();
+  console.log(k, JSON.stringify(rows)===JSON.stringify(it),
+    JSON.stringify(mt)===JSON.stringify(tb.adjacency),
+    ix.every((v,i)=&gt;v===T.types[i].isomValue) &amp;&amp; ix.length===T.N);
+}
+</code></pre>
+<p>Every line should print <code>true true true</code>. <code>CIsoTables.h</code> is also a ready-made fixture for the Python <code>ISOMTables</code> tests (<a href="../docs/ISOM.html">ISOM.md</a> §Testing).</p>
+<h2 id="3-rule-for-custom-tilesets">3. Rule for custom tilesets</h2>
+<ul>
+<li><strong>What ScmDraft reads from where.</strong>
+<ul>
+<li>Propagation and the rect-side link key (<code>MakeHash</code>) read only the hardcoded tables.</li>
+<li>The CV5 is used only to look up CV5 groups for a link key (<code>CTileset::GetHashArray</code>) and to pick slots.</li>
+</ul>
+</li>
+<li><strong>What Chkdraft reads.</strong> It rebuilds isomLinks from the CV5 every time it loads.</li>
+</ul>
+<p>So a custom tileset that changes CV5 link values, terrain-type numbers or transition shapes can still paint correctly in Chkdraft. In ScmDraft, its rect-side link keys still use the vanilla links, so its CV5 groups aren't found: map tiles come out as 0 or as the wrong CV5 group.</p>
+<p><strong>Rule:</strong> to stay compatible with ScmDraft, a custom CV5 must produce <em>exactly</em> the vanilla isomLinks table for its tileset. These can still change freely:</p>
+<ul>
+<li>megatiles and slots;</li>
+<li>stack variants (extra CV5 groups that share a link key but differ in stack top);</li>
+<li>group flags.</li>
+</ul>
+<p>A PyTILE check could compare the table built from the CV5 with the vanilla one (<a href="../plans/Tileset-FileFormat-Changes.html">Tileset-FileFormat-Changes.md</a> §2 and §4).</p>
+<h2 id="4-differences">4. Differences</h2>
+<h3 id="behaviour">Behaviour</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>ScmDraft</th>
+<th>Chkdraft</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rect-side link key threshold</td>
+<td><code>MakeHash</code> (<code>CIsoMap.cpp:1096</code>) skips rect sides with a link <code>&lt; 0x30</code>, so it adds the terrain type for links <code>&gt;= 48</code></td>
+<td><code>getHash</code> uses <code>&gt; SoftLinks</code> (48), but its group-side link key (<code>sc.cpp:1931</code>) uses <code>&gt;= 48</code></td>
+<td>The data says <code>&gt; 48</code> is correct: hard links are exactly 49–56 and soft links stop at 37. ScmDraft's <code>&gt;= 0x30</code> is an off-by-one, and Chkdraft's port fixed it in the rect-side link key but kept it in the group-side link key, which creates the <code>&gt;=48</code> / <code>&gt;48</code> mismatch (<a href="../docs/ISOM.html">ISOM.md</a> §5). None of this triggers on vanilla data, which has no link 48.</td>
+</tr>
+<tr>
+<td>Scan bound</td>
+<td><code>while (curIsomVal &lt; isomDataTableLength)</code>, but the length counts DWORDs (13 × isomLinks rows)</td>
+<td>bounded by <code>isomLinks.size()</code></td>
+<td>ScmDraft can read past the table when scanning the last transition, and on every search-until-end scan. Chkdraft fixed this.</td>
+</tr>
+<tr>
+<td>Range checks</td>
+<td><code>PrepareSearchNode</code> reads <code>isomDataTbl[val*13+…]</code> before its range check; <code>MakeHash</code> doesn't check at all</td>
+<td>values out of range are treated as isomLinks row 0</td>
+<td>Only matters for corrupt ISOM. Chkdraft's <code>getHash</code> also leaves out the <code>&lt;&lt;6</code> for an out-of-range rect side, so the rest of that link key is shifted.</td>
+</tr>
+<tr>
+<td>Load</td>
+<td><code>MapIsomData::Load</code> rejects any section that isn't exactly <code>w*h*4</code> words</td>
+<td>pads a short section with zeros</td>
+<td>They handle malformed maps differently.</td>
+</tr>
+<tr>
+<td>Failure return</td>
+<td><code>PlaceTerrain</code> / <code>InternalPlaceIsom</code> <code>return false</code> from an <code>HRESULT</code> function, and <code>false</code> is <code>S_OK</code></td>
+<td>returns <code>bool false</code></td>
+<td>ScmDraft reports success when nothing was painted.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="resize">Resize</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>ScmDraft <code>FinalizeResize</code></th>
+<th>Chkdraft <code>resizeIsom</code></th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final &quot;mark changed&quot; loop</td>
+<td>inside test <code>y &gt;= top &amp;&amp; y &lt; bottom</code>, which is correct</td>
+<td><code>rectCoords.y &lt; innerArea.top || rectCoords.y &lt; innerArea.bottom</code> (<code>scenario.cpp</code> ≈4483), a typo for <code>&gt;=</code></td>
+<td>Chkdraft marks nearly every diamond Modified and regenerates the whole map. The damage is hidden because <code>GuiMap::setDimensions</code> copies the old map tiles back over the kept area afterwards, so it only wastes work.</td>
+</tr>
+<tr>
+<td>fixBorders neighbour filter</td>
+<td>queues a neighbour unless it is inside the half-open <code>[left,right) × [top,bottom)</code></td>
+<td>queues it only if it is outside the inclusive <code>[left,right] × [top,bottom]</code></td>
+<td>Makes no difference: neighbours on the boundary are already Modified and get filtered out. Chkdraft's UI always passes <code>fixBorders = false</code> anyway (<code>chkdraft/ui/main_windows/gui_map.cpp:337</code>).</td>
+</tr>
+<tr>
+<td><code>matchDistance</code></td>
+<td>computed for each border diamond, but the sort that would use it is commented out. Its loop never ends if <code>matchPathCache</code> has no path.</td>
+<td>removed</td>
+<td>Dead code that could hang.</td>
+</tr>
+<tr>
+<td>Inner area</td>
+<td>not clamped</td>
+<td>clamped with <code>min(isomWidth/Height, …)</code></td>
+<td>Chkdraft is safer.</td>
+</tr>
+<tr>
+<td><code>CIsoMap::CopyFrom</code> (undo path)</td>
+<td>halves <code>xOffsetTiles</code>, then passes the result to <code>MapIsomData::CopyFrom</code>, which halves it again. It then zeroes map rows and rect columns at or beyond the source size, ignoring the offset.</td>
+<td><code>copyIsomFrom</code> halves the offset once and zeroes nothing</td>
+<td>A ScmDraft bug in this snapshot, hit when resizing with an x offset while undo is recorded.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Naming: ScmDraft's <code>PlaceTerrain(tileGroupID, …)</code> actually takes a terrain type, which it uses as an index into <code>tileToIsomTbl</code>.</p>
+<h2 id="5-behaviour-both-share-that-the-other-docs-missed">5. Behaviour both share that the other docs missed</h2>
+<p><strong>Diamonds can be visited more than once.</strong></p>
+<ul>
+<li>A diamond's Visited editor flag lives in bit 15 of <code>rect(x, y).right</code>. That rect side belongs to the <em>lower-right</em> neighbouring diamond's NW quadrant (<code>TopLeft</code>).</li>
+<li>Writing an ISOM value replaces the whole rect side word. In ScmDraft, <code>SetTileIsom</code> also calls <code>ClearDirVisited</code>.</li>
+<li>So when propagation rewrites diamond <code>(x+1, y+1)</code>, diamond <code>(x, y)</code> becomes unvisited again and is processed again the next time it is queued. ScmDraft's comment notes this: &quot;it appears that sometimes the same node needs to be visited multiply times?&quot;.</li>
+<li>Measured with <code>core.js</code> (20 maps of 40 × 30, 150 random single-diamond paints each):</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>Paints with at least one revisit</th>
+<th>Extra visits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>617 / 2931</td>
+<td>751</td>
+</tr>
+<tr>
+<td>Jungle</td>
+<td>822 / 2931</td>
+<td>1192</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>669 / 2931</td>
+<td>779</td>
+</tr>
+</tbody>
+</table></div>
+<p>A port that keeps a separate &quot;visited&quot; set gives different results in about a quarter of paints.</p>
+<p><strong>Search until end.</strong></p>
+<ul>
+<li>When a propagation scan's starting terrain type is 0, it runs from <code>types[0].isomValue</code> to the end of the table, instead of stopping at the first isomLinks row of another terrain type. ScmDraft does this with its <code>searchStartGroup != 0</code> guard, Chkdraft with <code>searchUntilEnd</code>.</li>
+<li>The first propagation scan starts at terrain type 0 when <code>typeMap[maxModified][prevType]</code> is 0, for example when the diamond's previous ISOM value is a pad isomLinks row.</li>
+<li>The second propagation scan starts at terrain type 0 when no modified neighbouring diamond has a nonzero terrain type.</li>
+<li>This is why terrain-type table entry 0's <code>isomValue</code> matters. In Jungle it is 14, just past the solid isomLinks rows.</li>
+</ul>
+<p><strong>isomLinks row 0 is never written.</strong> A best match of isomLinks row 0 is treated as &quot;no match&quot; and the diamond is left alone. Its neighbouring diamonds are still queued.</p>
+<p><strong>Fill values have no quadrant flags.</strong></p>
+<ul>
+<li>New maps and areas filled during a resize get <code>(value &lt;&lt; 4) | Modified</code> on all four rect sides, with quadrant flags 0. This is Chkdraft's code; ScmDraft's <code>InitializeToValue</code> takes a raw word whose callers are not in the snapshot.</li>
+<li>For solid isomLinks rows the links resolve the same way, but the raw words differ from what painting writes.</li>
+<li>Keep this in mind when comparing map files byte for byte.</li>
+</ul>
+<h2 id="6-not-covered-by-the-snapshot">6. Not covered by the snapshot</h2>
+<p>These live in <code>CTileset</code> and the UI, which are not included:</p>
+<ul>
+<li>the group-side link key;</li>
+<li>the order of the link key → CV5 group candidate list, which matters because the first candidate wins;</li>
+<li><code>GetRandomSubtile</code>;</li>
+<li>what callers pass as <code>fixBorders</code>;</li>
+<li>whether ScmDraft copies kept map tiles back after a resize.</li>
+</ul>
+
+<footer>Built from <code>research/ScmDraft-Comparison.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

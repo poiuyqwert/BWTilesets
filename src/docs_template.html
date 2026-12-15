@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- Built by tools/build_site.py from __SOURCE__ with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs">__CRUMBS__</div>
+__BODY__
+<footer>Built from <code>__SOURCE__</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="__ROOT__assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '__ROOT__docs/glossary.html' });</script>
+</body>
+</html>

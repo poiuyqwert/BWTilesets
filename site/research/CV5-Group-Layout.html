@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where groups sit in the vanilla CV5 files</title>
+<!-- Built by tools/build_site.py from research/CV5-Group-Layout.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Where groups sit in the vanilla CV5 files</div>
+<h1 id="where-groups-sit-in-the-vanilla-cv5-files">Where groups sit in the vanilla CV5 files</h1>
+<p>This study asks whether the vanilla tilesets place their CV5 groups in a fixed layout. Where do the brushes go, does each group role of a transition (diagonals, corners, faces, stacks, junctions) have its own area, and do those areas sit in set positions relative to each other and to their brushes?</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-method-and-images">1. Method and images</a></li><li><a href="#2-the-five-sections">2. The five sections</a></li><li><a href="#3-brushes-and-the-order-of-transition-blocks">3. Brushes and the order of transition blocks</a></li><li><a href="#4-the-transition-block-templates">4. The transition block templates</a></li><li><a href="#5-under-cliff-tile-pairs-the-only-groups-outside-their-transition-block">5. Under-cliff tile pairs: the only groups outside their transition block</a></li><li><a href="#6-slots">6. Slots</a></li><li><a href="#7-what-this-means-for-custom-tilesets-and-editors">7. What this means for custom tilesets and editors</a></li></ul></nav>
+<p><strong>Short answer: yes, very strictly.</strong> Every tileset uses the same five sections, in the same order. Every transition is one contiguous transition block that follows one of eight transition block templates in two families, the Flat family and the Cliff family. Every transition block template has the same internal sub-sections in a fixed order. The only tile pairs stored outside their transition's transition block are the under-cliff tile pairs, which are 16-group add-on transition blocks added after the main transition blocks.</p>
+<p>Terms (soft and hard links, stack top/stack bottom, outer and inner brush) are explained in <a href="../docs/ISOM.html">ISOM.md</a> §3–5. Group numbers below are CV5 group indices. Transition block templates are described by their <strong>left halves</strong> (the even CV5 groups), because the two halves of every tile pair are identical apart from group flags (<a href="Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>).</p>
+<p>Paths are relative to the repository root.</p>
+<hr />
+<h2 id="1-method-and-images">1. Method and images</h2>
+<p><code>tools/cv5_group_layout.py</code> reads the 8 base CV5 files from the folder of tileset files extracted from the game MPQs (<code>TILESET_DIR</code>) and gives each group a <strong>group role</strong> from its terrain type and links. It then cuts the terrain area into transition blocks: a transition block is a run of groups with the same transition's terrain type. Each transition block is reduced to a <strong>transition block template</strong> by rewriting every group's links:</p>
+<ul>
+<li><code>o</code> is the transition's outer brush link and <code>i</code> its inner brush link. The outer and inner brush are found the way ISOM finds them, from the groups that fill EdgeNorthWest.</li>
+<li>Hard links keep their names (<code>BR</code>, <code>FR</code>, <code>LH</code>, …).</li>
+<li>Any other soft link is a <strong>face link</strong> <code>f1</code>, <code>f2</code>, …, numbered in order of first use within the transition block.</li>
+<li>Each rewritten group also keeps its stack top and stack bottom.</li>
+</ul>
+<p>Transition blocks with identical layouts are counted as one transition block template, across all tilesets. The script prints everything this report states and also writes the images.</p>
+<pre><code class="language-bash">cd tools
+python3 cv5_group_layout.py &lt;tileset dir&gt;
+</code></pre>
+<p><strong>Viewer.</strong> Open <a href="../prototypes/CV5GroupLayout.html">CV5GroupLayout.html</a>, a self-contained page built by <code>tools/build_site.py group_layout</code> from the data this script writes. It shows one tileset at a time as a strip of its real megatiles: one column per CV5 group and one line of megatiles per slot. Only CV5 groups 0–1023 are shown: the doodads from 1024 on add nothing to the layout. The two halves of each tile pair therefore sit next to each other, so each slot's line of a tile pair shows its two map tiles as ISOM places them in a rect. Its features:</p>
+<ul>
+<li>one of the colour schemes below, laid over the megatiles; the &quot;Colour overlay&quot; slider runs from megatiles only (0%) to plain colour (100%);</li>
+<li>zoom (slider, or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + wheel) up to 32×, where megatiles are full size, and sideways scrolling. The strip area is always exactly as tall as the strip at 32×, so zooming never moves the page and it never scrolls vertically;</li>
+<li><strong>Fit width</strong>, which zooms so the shown groups exactly fill the strip's width (the zoom can then be fractional). It stays fitted when you change tileset, resize the window or toggle the next option, until you zoom by hand;</li>
+<li><strong>hide padding groups</strong>, which ends the strip at the last group before the padding groups that run up to CV5 group 1023 (Badlands, for example, stops at 495);</li>
+<li>a full-size megatile panel for the hovered or pinned group: its tile pair as two columns, one slot's tile pair per line, then the hovered slot's tile pair at 2×, and that megatile at 4×;</li>
+<li>transition block labels in a ruler above the strip;</li>
+<li>the scheme's legend, with group or slot counts;</li>
+<li>a details panel for the hovered group: links (named after their brush or cliff transition), stack connectors, group flags, slots and megatile ids, transition block, transition block template offset and link signature, and the shape quadrants it fills.</li>
+</ul>
+<p>Hovering highlights what is related in the current scheme. Clicking a group or a legend entry pins the highlight. The mouse wheel scrolls the strip sideways.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scheme</th>
+<th>Colours</th>
+<th>Hover highlights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>One hue per group role (table below). Neighbouring transition blocks and tile pairs alternate light/dark.</td>
+<td>Every group with the same group role</td>
+</tr>
+<tr>
+<td>Brush</td>
+<td>One hue per brush. A transition takes the hue of its child brush, the one it adds to the brush tree; the shade is its group role.</td>
+<td>A brush's tile pair and every transition using that brush, or a transition and its two brushes</td>
+</tr>
+<tr>
+<td>Transition block template</td>
+<td>One hue per transition block template (§4); the shade is the group role.</td>
+<td>The same offset in every transition block using that transition block template</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Stack connectors. Hue is the stack connector (1 blue, 2 green, 3 orange, mixed stack connectors in between); dark means stack bottom only, light means stack top only.</td>
+<td>Groups of the same terrain type that can sit directly above or below</td>
+</tr>
+<tr>
+<td>Stack partners</td>
+<td>Where a stacked group finds the groups that can sit directly above or below it (matching stack connector and the same link on the shared link side): all in the neighbouring tile pair, one elsewhere in its transition block, or only in another transition block (§4.3).</td>
+<td>Those groups, and which transition blocks they are in</td>
+</tr>
+<tr>
+<td>Links</td>
+<td>The four links instead of megatiles: columns 0–3 are the left link, 4–7 top, 8–11 right, 12–15 bottom. Outer brush link, inner brush link, own face link, another cliff transition's face link and each hard link have their own colour.</td>
+<td>Groups with exactly the same four links (stack variants share a link key)</td>
+</tr>
+<tr>
+<td>ISOM shape</td>
+<td>Which shape quadrants (NW, NE, SE, SW quadrant) a group can fill (hue), and in how many of the 14 shapes (lightness). Groups with all soft links, and junctions (all links hard), are grey and dark red.</td>
+<td>Groups of the transition block that fill the same shapes</td>
+</tr>
+<tr>
+<td>Height / flags</td>
+<td>Ground level from the group flags (hue), walkability (lightness) and buildability (saturation).</td>
+<td>Groups with identical group flags</td>
+</tr>
+<tr>
+<td>Slots</td>
+<td>Common slots coloured by the group's common slot count; rare slots white.</td>
+<td>Groups with the same common/rare counts</td>
+</tr>
+<tr>
+<td>Megatile id</td>
+<td>Megatile id as a gradient, per slot.</td>
+<td>Every slot showing the same megatile</td>
+</tr>
+<tr>
+<td>Megatile reuse</td>
+<td>Per slot, the widest place the same megatile is used again: nowhere, the same group, the tile pair's other half, elsewhere in the transition block, or another transition block or brush.</td>
+<td>Every slot showing the same megatile</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Images.</strong> The same colour schemes are also written as plain images, without megatiles, in <code>research/images/group_layout/&lt;scheme&gt;/</code>:</p>
+<ul>
+<li><code>&lt;tileset&gt;.png</code> is 16 px tall (one pixel per slot), with one column per CV5 group from 0 to 1023 (no doodads). Each tile pair is two neighbouring columns, so it reads as a column of tile pairs as ISOM places them, one per slot.</li>
+<li><code>&lt;tileset&gt;@4x.png</code> is the same uncut strip at 4×.</li>
+<li><code>legend.png</code> is the scheme's legend.</li>
+</ul>
+<p>Black means the slot holds megatile 0, the null tile, in every scheme except Links. Padding groups are therefore all black, and so is Space Platform's Space brush (CV5 group 2), which really is drawn with megatile 0.</p>
+<p><img src="images/group_layout/role/legend.png" alt="legend" /></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Group role</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>brush</td>
+<td>A brush's tile pair: four equal soft links.</td>
+</tr>
+<tr>
+<td>direct tile</td>
+<td>Terrain type 0 with real megatiles, placed directly and not by ISOM. CV5 group 1, the creep group, is drawn brown.</td>
+</tr>
+<tr>
+<td>diagonal</td>
+<td>Transition group whose hard links are only <code>BL</code>/<code>TR</code>/<code>BR</code>/<code>TL</code>, with brush links on its other link sides.</td>
+</tr>
+<tr>
+<td>corner</td>
+<td>Transition group with an <code>FR</code> or <code>FL</code> link.</td>
+</tr>
+<tr>
+<td>flank</td>
+<td>Transition group with an <code>LH</code> or <code>RH</code> link and brush links.</td>
+</tr>
+<tr>
+<td>face</td>
+<td>Face row or foot row of a cliff stack: uses a soft link that is not a brush link, a face link (<code>f1</code>…<code>f4</code>).</td>
+</tr>
+<tr>
+<td>under-face</td>
+<td>A tile pair shaped like a diagonal, directly under a face row, with a face link on top, a brush link and <code>BL</code>/<code>BR</code>/<code>FL</code>/<code>FR</code> links (§4.2).</td>
+</tr>
+<tr>
+<td>junction</td>
+<td>All four links hard. Chkdraft places one on the rect where two shapes meet; it is in no isomLinks row. The Shape Templates page uses the same name.</td>
+</tr>
+<tr>
+<td>under-cliff</td>
+<td>Uses the face links of <em>another</em> cliff transition (§5).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Role scheme for every tileset, at 4×:</p>
+<p><strong>Badlands</strong></p>
+<p><img src="images/group_layout/role/badlands@4x.png" alt="Badlands" /></p>
+<p><strong>Space Platform</strong></p>
+<p><img src="images/group_layout/role/platform@4x.png" alt="Space Platform" /></p>
+<p><strong>Installation</strong></p>
+<p><img src="images/group_layout/role/install@4x.png" alt="Installation" /></p>
+<p><strong>Ashworld</strong></p>
+<p><img src="images/group_layout/role/ashworld@4x.png" alt="Ashworld" /></p>
+<p><strong>Jungle</strong></p>
+<p><img src="images/group_layout/role/jungle@4x.png" alt="Jungle" /></p>
+<p><strong>Desert</strong></p>
+<p><img src="images/group_layout/role/desert@4x.png" alt="Desert" /></p>
+<p><strong>Ice</strong></p>
+<p><img src="images/group_layout/role/ice@4x.png" alt="Ice" /></p>
+<p><strong>Twilight</strong></p>
+<p><img src="images/group_layout/role/twilight@4x.png" alt="Twilight" /></p>
+<hr />
+<h2 id="2-the-five-sections">2. The five sections</h2>
+<p>Every tileset is laid out like this:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Section</th>
+<th>CV5 groups</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Header</td>
+<td>0–1</td>
+<td>CV5 group 0 is the null group (terrain type 0, all slots 0). CV5 group 1 is the creep group.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Brushes</td>
+<td>from 2</td>
+<td>One tile pair per brush, packed together.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Direct tiles</td>
+<td>right after the brushes</td>
+<td>Terrain type 0 tile pairs with real megatiles (all except Space Platform).</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Transitions</td>
+<td>until the last transition block</td>
+<td>One transition block per transition, then the 16-group add-on transition blocks, then sometimes one more transition block.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Padding groups, doodads</td>
+<td>to 1023, from 1024</td>
+<td>Padding groups: terrain type 0, all slots 0, up to CV5 group 1023. Doodads always start at exactly CV5 group 1024.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>Brushes</th>
+<th>Direct tiles</th>
+<th>Transitions</th>
+<th>Padding groups</th>
+<th>Doodads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>2–21 (but 14–15 are direct tiles)</td>
+<td>14–15, 22–43</td>
+<td>44–495</td>
+<td>496–1023</td>
+<td>1024–1664</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>2–21</td>
+<td>—</td>
+<td>22–605</td>
+<td>606–1023</td>
+<td>1024–1512</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>2–15</td>
+<td>16–47</td>
+<td>48–439</td>
+<td>440–1023</td>
+<td>1024–1264</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>2–17</td>
+<td>18–47, 316–327, 356–367</td>
+<td>48–431</td>
+<td>432–1023</td>
+<td>1024–1261</td>
+</tr>
+<tr>
+<td>Jungle, Desert, Ice, Twilight</td>
+<td>2–27</td>
+<td>28–35</td>
+<td>36–623</td>
+<td>624–1023</td>
+<td>1024–1577 / 1519 / 1414 / 1493</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Jungle family (Jungle, Desert, Ice, Twilight) have <strong>identical layouts</strong>: the same transition blocks at the same offsets with the same transition block templates. Only the art and slot counts differ. The CV5s of the <code>-nc</code> twins have the same layout and the same null tiles as their regular files.</p>
+<p>Exceptions to the sections:</p>
+<ul>
+<li><strong>Badlands CV5 groups 14–15</strong> are direct tiles inside the brush section, between Rocky Ground and Asphalt.</li>
+<li><strong>Ashworld</strong> has 12 direct tiles after each of its two 28-group Shale transition blocks: CV5 groups 316–327 after terrain type 13 and 356–367 after terrain type 14. These are terrain type 0 with 4 slots each, the only direct tiles inside a transition section.</li>
+</ul>
+<hr />
+<h2 id="3-brushes-and-the-order-of-transition-blocks">3. Brushes and the order of transition blocks</h2>
+<ul>
+<li>Brushes are <strong>not</strong> stored in terrain-type order, nor in Chkdraft's brush sort order. (Ashworld happens to be in terrain-type order.)</li>
+<li>Walk the transition blocks in order from the root brush (the brush with the most transitions). Each transition block introduces one new brush. How that order compares with the order of the brushes' tile pairs differs per tileset:
+<ul>
+<li><strong>Badlands:</strong> exactly the order of its brushes' tile pairs. High Dirt, Water, Grass, High Grass, Rocky Ground, Asphalt, Structure, Mud. Both lists start after Dirt.</li>
+<li><strong>Jungle family:</strong> the brushes' tile pairs list the low-ground brushes first, then their high-ground counterparts (Jungle, Rocky, Raised Jungle, Ruins, Temple, then High Jungle, High Ruins, …). The transition blocks keep each low-ground brush and its high-ground counterpart together instead: Jungle then High Jungle, Ruins then High Ruins, and so on.</li>
+<li><strong>Space Platform, Installation and Ashworld</strong> follow neither order.
+<ul>
+<li>Space Platform stores its four flat transitions first, then its cliff transitions.</li>
+<li>Ashworld stores its two cliff transitions first, then its flat transitions.</li>
+<li>Installation stores two cliff transitions, then three flat transitions, then its pit cliff transition (terrain type 15).</li>
+</ul>
+</li>
+<li><strong>Badlands and the Jungle family</strong> also start with their two CliffReordered cliff transitions (§4).</li>
+</ul>
+</li>
+<li><strong>High-ground counterparts sit next to each other.</strong>
+<ul>
+<li>A transition and its high-ground counterpart (for example <code>Dirt / Grass</code> and <code>High Dirt / High Grass</code>) are always neighbouring transition blocks with the same transition block template. The one gap: Ashworld's Shale transitions, terrain types 13 and 14, have direct tiles between them.</li>
+<li>Their terrain types are usually consecutive as well: Badlands 20/21, Jungle family 23/24, 25/26, 29/30, 32/33, Ashworld 11/12, 13/14.</li>
+<li>Installation's <code>Substructure / Substructure Plating</code> (terrain type 10) and <code>Floor / Plating</code> (terrain type 11) follow the same pattern. So does Space Platform's <code>High Platform / High Plating</code> (terrain type 15), which sits just before <code>Platform / Plating</code> (terrain type 14).</li>
+</ul>
+</li>
+<li><strong>The last brush is added last.</strong>
+<ul>
+<li>Badlands' and the Jungle family's last brush tile pair is Mud / Dried Mud / Moguls (terrain type 4). Its transition (terrain type 22) is the last transition block, after the add-on transition block.</li>
+<li>Ashworld's last brush, Broken Rock (terrain type 9), likewise has the last transition block (terrain type 15), after the add-on transition block.</li>
+<li>In each case the brush and its transition are at the end of both lists, which suggests they were added after the rest of the file was laid out.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="4-the-transition-block-templates">4. The transition block templates</h2>
+<p>Each transition block follows one of 8 transition block templates (below). They fall into two families: the <strong>Flat family</strong> (28 or 48 groups) and the <strong>Cliff family</strong> (72, or 88 with under-cliff tile pairs built in). Each name says what sets the transition block template apart from the base one of its family, and <strong>Loose</strong> always means the same groups with fewer stack connectors. In each family the transition block templates differ only in <strong>stack connectors</strong> or in <strong>order</strong>; their links never differ.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Transition block template</th>
+<th>CV5 groups</th>
+<th>Family</th>
+<th>Used by (terrain types)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FlatNoFlanks</td>
+<td>28</td>
+<td>Flat, no flank tile pairs</td>
+<td>Badlands 28; Ashworld 13, 14; Jungle family 25, 26, 28, 29, 30</td>
+</tr>
+<tr>
+<td>Flat</td>
+<td>48</td>
+<td>Flat, corners and flanks stacked</td>
+<td>Badlands 20, 21, 22; Jungle family 22, 23, 24</td>
+</tr>
+<tr>
+<td>FlatLoose</td>
+<td>48</td>
+<td>Flat, fewer stack connectors</td>
+<td>Badlands 27; Space Platform 13–16; Installation 10, 11, 14; Ashworld 11, 12, 15</td>
+</tr>
+<tr>
+<td>Cliff</td>
+<td>72</td>
+<td>Cliff</td>
+<td>Badlands 31; Space Platform 17, 18, 19, 21; Ashworld 16, 17; Jungle family 32, 33</td>
+</tr>
+<tr>
+<td>CliffReordered</td>
+<td>72</td>
+<td>Cliff, reordered</td>
+<td>Badlands 34, 35; Jungle family 34, 35</td>
+</tr>
+<tr>
+<td>CliffLoose</td>
+<td>72</td>
+<td>Cliff, fewer stack connectors</td>
+<td>Installation 12, 15</td>
+</tr>
+<tr>
+<td>CliffLooseStackedFlanks</td>
+<td>72</td>
+<td>Cliff, fewer stack connectors, stacked flanks</td>
+<td>Installation 13</td>
+</tr>
+<tr>
+<td>CliffInlineUnderCliff</td>
+<td>88</td>
+<td>Cliff + another cliff transition's under-cliff tile pairs</td>
+<td>Space Platform 20</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="41-flat-and-flatloose-24-tile-pairs">4.1 Flat and FlatLoose, 24 tile pairs</h3>
+<p>Offsets are from the transition block start. Stack connectors are stack top/stack bottom, given as <strong>Flat</strong> first and then <strong>FlatLoose</strong>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Sub-section</th>
+<th>Groups (links: left, top, right, bottom)</th>
+<th>Stack connectors, Flat</th>
+<th>Stack connectors, FlatLoose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+0 … +14</td>
+<td><strong>Diagonals</strong>: 4 stacks of two stack rows, in the order BR, BL, TL, TR</td>
+<td><code>o,o,BR,BR</code> / <code>BR,BR,i,i</code>, <code>BL,o,o,BL</code> / <code>i,BL,BL,i</code>, <code>i,i,TL,TL</code> / <code>TL,TL,o,o</code>, <code>TR,i,i,TR</code> / <code>o,TR,TR,o</code></td>
+<td>0/1 then 1/0</td>
+<td>same</td>
+</tr>
+<tr>
+<td>+16 … +22</td>
+<td><strong>Corners</strong>, FR then FL, each two stack rows</td>
+<td><code>o,o,BR,FR</code> / <code>o,FR,TR,o</code>, <code>BL,o,o,FL</code> / <code>TL,FL,o,o</code></td>
+<td>0/2, 2/0, 0/3, 3/0</td>
+<td>all 0/0</td>
+</tr>
+<tr>
+<td>+24 … +30</td>
+<td><strong>Flanks</strong>, LH then RH, each two stack rows</td>
+<td><code>i,i,LH,LH</code> / <code>i,LH,LH,i</code>, <code>RH,i,i,RH</code> / <code>RH,RH,i,i</code></td>
+<td>0/2, 2/0, 0/3, 3/0</td>
+<td>all 0/0</td>
+</tr>
+<tr>
+<td>+32 … +46</td>
+<td><strong>Junctions</strong> (all four links hard)</td>
+<td><code>BR,BR,TL,TL</code> <code>TR,BL,BL,TR</code> <code>BR,BR,LH,LH</code> <code>RH,BL,BL,RH</code> <code>TR,LH,LH,TR</code> <code>RH,RH,TL,TL</code> <code>RH,LH,LH,RH</code> <code>RH,RH,LH,LH</code></td>
+<td>1/1 1/1 1/2 1/3 2/1 3/1 2/3 3/2</td>
+<td>1/1 1/1 1/0 1/0 0/1 0/1 0/0 0/0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>FlatNoFlanks</strong> is Flat without the 10 tile pairs that use LH or RH. It keeps the diagonals and corners, and only the first two junctions (<code>BR,BR,TL,TL</code> and <code>TR,BL,BL,TR</code>). These are exactly the transitions whose JutInEast and JutInWest shape quadrants ISOM has to borrow (<a href="Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>: Badlands terrain type 28, Ashworld 13/14, Jungle family 25/26/28/29/30).</p>
+<p><strong>Stack connectors have fixed meanings across all tilesets.</strong></p>
+<ul>
+<li>1 is the plain stack row join.</li>
+<li>2 is the join beside an FR or LH link.</li>
+<li>3 is the join beside an FL or RH link.</li>
+</ul>
+<h3 id="42-cliff-36-tile-pairs">4.2 Cliff, 36 tile pairs</h3>
+<p>The Cliff transition block template has the same five sub-sections as the Flat one. Its diagonals and corners gain face rows and foot rows, and one extra sub-section is added: the under-face tile pairs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Sub-section</th>
+<th>Groups (Cliff's order)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>+0 … +6</td>
+<td><strong>Lower diagonals</strong>: BR and BL, two stack rows each</td>
+<td><code>o,o,BR,BR</code> 0/1, <code>BR,BR,i,i</code> 1/0, <code>BL,o,o,BL</code> 0/1, <code>i,BL,BL,i</code> 1/0</td>
+</tr>
+<tr>
+<td>+8 … +18</td>
+<td><strong>Diagonals with a cliff face</strong>: TL and TR, three stack rows each (diagonal, face row, foot row)</td>
+<td><code>i,i,TL,TL</code> 0/1 → <code>TL,TL,f1,f1</code> 1/1 → <code>f1,f1,o,o</code> 1/0; <code>TR,i,i,TR</code> 0/1 → <code>f2,TR,TR,f2</code> 1/1 → <code>o,f2,f2,o</code> 1/0</td>
+</tr>
+<tr>
+<td>+20 … +30</td>
+<td><strong>Corners</strong> FR and FL, each a corner plus a face row and a foot row</td>
+<td><code>o,o,BR,FR</code> 0/0, <code>f3,FR,TR,f2</code> 0/2, <code>o,f2,f2,o</code> 2/0, <code>BL,o,o,FL</code> 0/0, <code>TL,FL,f4,f1</code> 0/3, <code>f1,f1,o,o</code> 3/0</td>
+</tr>
+<tr>
+<td>+32 … +38</td>
+<td><strong>Flanks</strong>, unstacked</td>
+<td><code>i,i,LH,LH</code> <code>i,LH,LH,i</code> <code>RH,i,i,RH</code> <code>RH,RH,i,i</code>, all 0/0</td>
+</tr>
+<tr>
+<td>+40 … +54</td>
+<td><strong>Under-face pairs</strong>: BL and BR tile pairs shaped like diagonals, under a face row (face link on top)</td>
+<td><code>BL,f1,o,BL</code> 1/1, <code>o,f2,BR,BR</code> 1/1, <code>BL,f1,o,BL</code> 3/1, <code>o,f2,BR,BR</code> 2/1, then the same with FL or FR as the bottom link: 1/0, 1/0, 3/0, 2/0</td>
+</tr>
+<tr>
+<td>+56 … +70</td>
+<td><strong>Junctions</strong>, the same 8 as the Flat transition block template</td>
+<td>stack connectors 1/1 1/1 1/0 1/0 0/1 0/1 0/0 0/0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Each cliff transition uses <strong>four face links</strong>: <code>f1</code>/<code>f2</code> for the face rows under the TL and TR diagonals, and <code>f3</code>/<code>f4</code> for the corners. The values are unique to each cliff transition and come in runs of four, e.g. Badlands terrain type 34 uses 30–33, terrain type 35 uses 34–37 and terrain type 31 uses 26–29.</li>
+<li>Face links never reuse a brush link's value.
+<ul>
+<li>Badlands, Installation, Ashworld and the Jungle family number all face links above their brush links: 26–37, 8–19, 9–16 and 18–37.</li>
+<li>Space Platform interleaves them: brush links 1–8, 13 and 18, face links 9–12, 14–17 and 19–30.</li>
+</ul>
+</li>
+<li><strong>CliffReordered</strong> has exactly the same 36 tile pairs as Cliff in a different order:
+<ul>
+<li>every two-stack-row diagonal at +0 … +6 has its two stack rows swapped;</li>
+<li>the TR diagonal's three stack rows come before the TL diagonal's;</li>
+<li>RH comes before LH in the flanks;</li>
+<li>the under-face tile pairs and junctions are reordered.</li>
+<li>CliffReordered is used only by the <code>Dirt / High Dirt</code> cliff transition (terrain type 34) and the shore (terrain type 35) of Badlands and the Jungle family, i.e. the first two transition blocks of those files.</li>
+</ul>
+</li>
+<li><strong>CliffLoose</strong> (Installation terrain types 12 and 15) is Cliff with stack connectors 0/0 on the four lower diagonal groups (+0 … +6) and fewer stack connectors on the under-face tile pairs and junctions. <strong>CliffLooseStackedFlanks</strong> (Installation terrain type 13) is CliffLoose with its flank tile pairs, and the junctions that use LH or RH, stacked as in Flat. Plain Cliff's flanks are not stacked.</li>
+<li><strong>CliffInlineUnderCliff</strong> (Space Platform terrain type 20, <code>Space / Platform</code>) is Cliff followed by 8 under-cliff tile pairs at +72 … +86. They are the under-cliff tile pairs of the <code>Platform / High Platform</code> cliff transition that stands on this shore, stored inside the host transition's transition block instead of in a separate add-on transition block (§5).</li>
+</ul>
+<h3 id="43-stacks-stay-inside-their-sub-section">4.3 Stacks stay inside their sub-section</h3>
+<p>In the diagonal, corner and flank sub-sections, face rows and foot rows included, a stacked group's stack partner is always in the <strong>neighbouring tile pair</strong>:</p>
+<ul>
+<li>stacks of two stack rows are stored top stack row first (bottom stack row first for CliffReordered's lower diagonals);</li>
+<li>the three-stack-row diagonals and corners of a cliff transition are stored as consecutive tile pairs.</li>
+</ul>
+<p>A <strong>stack partner</strong> is a group that can sit directly above or below: its stack connector matches, and it has the same link on the shared link side (the lower group's top link equals the upper group's bottom link). The Stack partners scheme colours every transition group by where its stack partners are, and the script prints the counts per group role. In every tileset:</p>
+<ul>
+<li>every stacked <strong>diagonal</strong>, <strong>corner</strong>, <strong>flank</strong> and <strong>face</strong> group has its stack partners in the neighbouring tile pair;</li>
+<li>every <strong>under-face</strong> group has its stack partners elsewhere in its transition block, never next to it;</li>
+<li>most stacked <strong>junctions</strong> do too; only a few have them in the neighbouring tile pair (6 in Badlands and in each Jungle-family tileset, 2 in Installation, none in Space Platform or Ashworld);</li>
+<li>every <strong>under-cliff</strong> group has its upper stack partners only in another transition block, the cliff transition standing on it. That includes Space Platform's under-cliff tile pairs stored inside their host transition's transition block;</li>
+<li>no stacked group lacks a stack partner.</li>
+</ul>
+<p>So the under-face, junction and under-cliff groups connect stack rows of <em>other</em> sub-sections or transition blocks, and their position does not pair them.</p>
+<hr />
+<h2 id="5-under-cliff-tile-pairs-the-only-groups-outside-their-transition-block">5. Under-cliff tile pairs: the only groups outside their transition block</h2>
+<p>Host transitions need extra tile pairs where a neighbouring cliff transition comes down onto them (<a href="ISOM-Reachability.html">ISOM-Reachability.md</a>). These are always 8 tile pairs with the same links. Here <code>f</code> is the cliff transition's face link on that half of the cliff, the one the face row under its TR or TL diagonal uses:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Links</th>
+<th>Stack connectors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TR,f,f,TR</code></td>
+<td>1/1, 2/1</td>
+</tr>
+<tr>
+<td><code>f,f,TL,TL</code></td>
+<td>1/1, 3/1</td>
+</tr>
+<tr>
+<td><code>RH,f,f,RH</code></td>
+<td>2/0, 1/0</td>
+</tr>
+<tr>
+<td><code>f,f,LH,LH</code></td>
+<td>3/0, 1/0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Their <code>f</code> links are face links <strong>of the cliff transition above them</strong>, not of their own transition. Each one belongs to the transition (the host transition) whose inner brush is the cliff transition's outer brush. Their position is predictable:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>CV5 groups</th>
+<th>Host transition</th>
+<th>Cliff transition above</th>
+<th>Stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>432–447</td>
+<td>terrain type 35, <code>Water / Dirt</code></td>
+<td>terrain type 34, <code>Dirt / High Dirt</code></td>
+<td>own add-on transition block, after the last cliff transition (terrain type 31), before the last brush's transition block (terrain type 22)</td>
+</tr>
+<tr>
+<td>Jungle family</td>
+<td>560–575</td>
+<td>terrain type 35, <code>Water (Tar, Ice) / Dirt (Snow)</code></td>
+<td>terrain type 34, <code>Dirt / High Dirt</code></td>
+<td>own add-on transition block, after the last cliff transition (terrain type 33), before terrain type 22</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>368–383</td>
+<td>terrain type 17, <code>Magma / Dirt</code></td>
+<td>terrain type 16, <code>Dirt / High Dirt</code></td>
+<td>own add-on transition block, after the Shale transition blocks and their direct tiles, before terrain type 15</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>408–423</td>
+<td>terrain type 12, <code>Substructure / Floor</code></td>
+<td>terrain type 13, <code>Floor / Roof</code></td>
+<td>own add-on transition block, after every main transition block</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>424–439</td>
+<td>terrain type 15, <code>Bottomless Pit / Substructure</code></td>
+<td>terrain type 12, <code>Substructure / Floor</code></td>
+<td>own add-on transition block, last</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>214–229</td>
+<td>terrain type 17, <code>Low Platform / Platform</code></td>
+<td>terrain type 21, <code>Platform / High Platform</code></td>
+<td>own add-on transition block, after the flat transitions' transition blocks and before the first cliff transition (terrain type 21)</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>374–389</td>
+<td>terrain type 20, <code>Space / Platform</code></td>
+<td>terrain type 21, <code>Platform / High Platform</code></td>
+<td><strong>inside</strong> its host transition's transition block, as its last 16 CV5 groups (transition block template CliffInlineUnderCliff)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>In every case the cliff transition's outer brush is the host transition's inner brush.</li>
+<li>Each add-on transition block has the host transition's terrain type, so ISOM sees two separate transition blocks of the same terrain type. In Badlands, for example, terrain type 35 is at CV5 groups 116–187 and again at 432–447.</li>
+<li>Every host transition is itself a cliff transition, with a Cliff-family transition block.
+<ul>
+<li>The host transitions into water or a pit (the parent transitions of the Basin brush template's brushes) use a Cliff-family transition block template with face links of their own, for the drop.</li>
+<li>Installation terrain type 12 (<code>Substructure / Floor</code>) is an ordinary cliff transition, and also the host transition for the <code>Floor / Roof</code> cliff transition's under-cliff tile pairs.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="6-slots">6. Slots</h2>
+<ul>
+<li><strong>Brushes</strong> have the most variety. They use up to 13 common slots. Every tileset except Installation gives some brushes rare slots.</li>
+<li><strong>Within a transition block, every group usually uses the same slot count.</strong></li>
+<li>The exceptions are mostly the CliffReordered cliff transitions.
+<ul>
+<li>In terrain type 34, and in terrain type 35 except in Ice, the 4 flank groups use 3 slots and the last 2 junctions use 1.</li>
+<li>Their other groups use 7 common and 5 rare slots in Badlands and Jungle, 7 + 1 in Desert and Twilight, and 6 + 0 in Ice.</li>
+</ul>
+</li>
+<li>The other transition blocks with mixed counts are the Badlands flat transitions <code>Dirt / Grass</code> and its high-ground counterpart, terrain types 20 and 21 (4 groups with 3 slots, the rest with 5), Installation terrain type 12 and Space Platform terrain type 18.</li>
+<li><strong>Rare slots in transitions exist only in the CliffReordered transition blocks</strong> (terrain types 34 and 35, and terrain type 35's add-on transition block) of Badlands, Jungle, Desert and Twilight. Space Platform, Installation and Ashworld have no rare transition slots at all.</li>
+</ul>
+<hr />
+<h2 id="7-what-this-means-for-custom-tilesets-and-editors">7. What this means for custom tilesets and editors</h2>
+<ul>
+<li>A tool can recognise a vanilla-style transition block from its first group and its length:
+<ul>
+<li>28, 48 or 72/88 CV5 groups tells the family;</li>
+<li>the stack connectors on the corner groups tell Flat from FlatLoose;</li>
+<li>the order of the first two groups tells Cliff from CliffReordered.</li>
+</ul>
+</li>
+<li>Matching any group against the transition block template table then gives its group role: diagonal, corner, flank, face, under-face or junction.</li>
+<li>A new transition laid out by copying a transition block template, with only the outer brush link, inner brush link and face link values changed, keeps the vanilla structure that ISOM's shape matching expects (<a href="../docs/ISOM.html">ISOM.md</a> §4).</li>
+<li>Stack connectors 2 and 3 have fixed meanings (the join beside an FR or LH link, and the join beside an FL or RH link), so a new transition block should reuse them the same way.</li>
+<li>Under-cliff tile pairs are the one dependency between transition blocks. A new cliff transition whose outer brush is a host transition's inner brush needs a new 16-group add-on transition block for that host transition. The add-on transition block can go anywhere, as the vanilla files show, but it must use the new cliff transition's <code>f1</code>/<code>f2</code> face links.</li>
+</ul>
+
+<footer>Built from <code>research/CV5-Group-Layout.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

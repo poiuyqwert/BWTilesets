@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brush Sample Painter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a desktop-editor shell. Tileset and brush pickers on top, the paint controls on the left, the map in the middle, the tile pair list on the right. */
+:root {
+  --bg: #e9ecf3; --panel: #ffffff; --panel2: #eef1f7; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --rect: #0a7f8c; --sel: #b86a00;
+  --q-nw: #c8415a; --q-ne: #4f8a18; --q-se: #2a64c9; --q-sw: #8a4fc4;
+  --soft: #24704f; --hard: #a8285f; --good: #2d8a3e; --bad: #c0392b;
+  --k-isom: #9a5a00; --k-type: #6f3fb8; --k-group: #1f56b8; --k-slot: #4f5870; --k-linkid: #b4501a; --k-stack: #55680a; --k-raw: #5a6078;
+  --conn-flat: #8f96ad; --conn-cliff: #6f3fb8;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144;
+    --accent: #f2a93b; --rect: #45c4d1; --sel: #f2a93b;
+    --q-nw: #ff7b8f; --q-ne: #9ed15a; --q-se: #6fa3ff; --q-sw: #c595ff;
+    --soft: #5fd19b; --hard: #ff7bb4; --good: #5fd178; --bad: #ff6b5b;
+    --k-isom: #f2a93b; --k-type: #c595ff; --k-group: #7aaaff; --k-slot: #b4bcd4; --k-linkid: #ff9b5e; --k-stack: #c5d84a; --k-raw: #a0a6bd;
+    --conn-flat: #6a7189; --conn-cliff: #c595ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144;
+  --accent: #f2a93b; --rect: #45c4d1; --sel: #f2a93b;
+  --q-nw: #ff7b8f; --q-ne: #9ed15a; --q-se: #6fa3ff; --q-sw: #c595ff;
+  --soft: #5fd19b; --hard: #ff7bb4; --good: #5fd178; --bad: #ff6b5b;
+  --k-isom: #f2a93b; --k-type: #c595ff; --k-group: #7aaaff; --k-slot: #b4bcd4; --k-linkid: #ff9b5e; --k-stack: #c5d84a; --k-raw: #a0a6bd;
+  --conn-flat: #6a7189; --conn-cliff: #c595ff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 1500px; margin: 0 auto; padding-block: 12px 24px; display: grid; gap: 10px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 1.15rem; font-weight: 700; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+code { font-family: var(--font-mono); font-size: .88em; }
+.note { color: var(--muted); font-size: .85rem; }
+button { font: 500 .84rem var(--font-body); color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topbar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.topbar .title { display: grid; }
+.topbar .title span { font-size: .78rem; color: var(--muted); }
+.tsel { display: inline-flex; gap: 6px; align-items: center; font-size: .84rem; color: var(--muted); }
+.tsel select { font: 500 .88rem var(--font-body); color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.ws { display: flex; flex-wrap: wrap; gap: 4px; }
+.ws button { border-radius: 6px; }
+.ws .badge { font: 600 .7rem var(--font-mono); background: var(--good); color: var(--bg); border-radius: 8px; padding: 0 5px; margin-left: 4px; }
+.banner { font-size: .82rem; color: var(--muted); }
+.app { max-width: 1700px; }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr) 380px; gap: 10px; align-items: start; }
+@media (max-width: 1200px) { .layout { grid-template-columns: 220px minmax(0, 1fr); } .layout > .list { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.pane h3 { margin-bottom: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pb { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 3px 8px; }
+.pb canvas { width: 32px; height: 16px; image-rendering: pixelated; border-radius: 2px; flex: none; }
+.palette { display: grid; gap: 3px; max-height: 46vh; overflow: auto; }
+.borders { display: grid; grid-template-columns: auto auto auto; gap: 4px 8px; align-items: center; justify-items: center; font-size: .8rem; color: var(--muted); }
+.borders .pm { display: inline-flex; gap: 2px; }
+.borders button { padding: 1px 8px; font-family: var(--font-mono); }
+.mapwrap { overflow: auto; background: var(--panel2); border-radius: 8px; padding: 8px; max-height: 78vh; }
+#map { display: block; image-rendering: pixelated; cursor: crosshair; }
+#hover { font: .8rem var(--font-mono); color: var(--muted); min-height: 1.4em; }
+.list { max-height: 86vh; overflow: auto; }
+.list h4 { margin: 8px 0 2px; font: 600 .8rem var(--font-body); color: var(--muted); }
+.pair-row { display: grid; grid-template-columns: 16px 40px 44px minmax(0, 1fr); gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: .78rem; }
+.pair-row canvas { width: 40px; height: 20px; image-rendering: pixelated; }
+.pair-row .gnum { font-family: var(--font-mono); color: var(--k-group); }
+.pair-row.off { opacity: .55; }
+.pair-row.off .dot { color: var(--bad); }
+.pair-row.on .dot { color: var(--good); font-weight: 700; }
+.pair-row:hover, .pair-row.hov { background: var(--panel2); opacity: 1; }
+.pair-row.lock { outline: 1.5px solid var(--accent); }
+.ok { color: var(--good); font-weight: 600; }
+#status { font-size: .88rem; }
+label.chk { display: inline-flex; gap: 4px; align-items: center; font-size: .82rem; }
+#tip { display: none; }
+[hidden] { display: none !important; }
+#layoutpick { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 14px; width: min(520px, calc(100vw - 32px)); }
+#layoutpick::backdrop { background: rgb(0 0 0 / .45); }
+#layoutpick h3 { margin: 0 0 4px; }
+#layoutlist { display: grid; gap: 4px; max-height: 60vh; overflow: auto; margin: 10px 0; }
+#layoutlist .pick { text-align: left; display: block; width: 100%; }
+#layoutlist .pick span { color: var(--muted); }
+#layoutlist .pick.fails b { color: var(--bad); }
+.unshown-tag { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; font: 600 .68rem var(--font-body); color: var(--bg); background: var(--bad); vertical-align: 1px; }
+.pair-row .lbl .unshown-tag { margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title"><h1>Brush Sample Painter</h1><span>Paint a brush sample and see which tile pairs of its parent transition it shows. Work is kept in this browser per tileset and brush.</span></div>
+    <label class="tsel">Tileset <select id="ts"></select></label>
+    <label class="tsel">Brush <select id="brush"></select></label>
+    <div class="ws" role="group" aria-label="View"><button data-mode="paint" aria-pressed="true">Paint</button><button data-mode="generated" aria-pressed="false">Generated brush sample</button></div>
+  </div>
+  <div class="layout">
+    <div class="pane">
+      <div id="genctl" hidden>
+        <h3>Generated brush sample</h3>
+        <p class="note">The map the Terrain Navigator shows for this brush. It was generated to show every tile pair, so use it to see where the ones your map has not shown yet appear and what is around them. It is read-only; your map is unchanged in the Paint tab.</p>
+      </div>
+      <div id="paintctl" style="display:grid;gap:8px">
+      <h3>Paint with</h3>
+      <div class="row"><span class="note">Size</span><button data-size="1" aria-pressed="true">1</button><button data-size="2" aria-pressed="false">2</button><button data-size="3" aria-pressed="false">3</button></div>
+      <div class="palette" id="palette"></div>
+      <h3>Map size</h3>
+      <div class="note" id="size"></div>
+      <div class="borders">
+        <span></span><span>Top <span class="pm"><button data-border="top" data-dir="-1" title="Remove 2 map rows from the top">−</button><button data-border="top" data-dir="1" title="Add 2 map rows at the top">+</button></span></span><span></span>
+        <span>Left <span class="pm"><button data-border="left" data-dir="-1" title="Remove 4 map tile columns from the left">−</button><button data-border="left" data-dir="1" title="Add 4 map tile columns on the left">+</button></span></span>
+        <span></span>
+        <span>Right <span class="pm"><button data-border="right" data-dir="-1" title="Remove 2 map tile columns from the right">−</button><button data-border="right" data-dir="1" title="Add 2 map tile columns on the right">+</button></span></span>
+        <span></span><span>Bottom <span class="pm"><button data-border="bottom" data-dir="-1" title="Remove a map row from the bottom">−</button><button data-border="bottom" data-dir="1" title="Add a map row at the bottom">+</button></span></span><span></span>
+      </div>
+      <p class="note">Diamonds only sit where x + y is even, so the left and top map borders move 2 diamonds at a time.</p>
+      <div class="row"><button id="crop" title="Shrink the map to what you have painted, plus a margin of 2 map tiles">Crop to painted area</button></div>
+      <h3>Edit</h3>
+      <div class="row"><button id="undo">Undo stroke</button><button id="clear">Clear</button></div>
+      <div class="row"><button id="generated" title="Replace the map with the navigator's generated brush sample, to compare or to trim">Load generated brush sample</button></div>
+      <h3>Save and load</h3>
+      <div class="row"><button id="export" title="Download this map as a .json file">Export file</button><button id="import" title="Open a map exported from here (or drop the file on the page)">Import file</button><input type="file" id="importfile" accept=".json,application/json" hidden></div>
+      <div class="row"><button id="copy" title="Copy this map as JSON text">Copy</button><button id="paste" title="Load a map from JSON text on the clipboard">Paste</button></div>
+      <p class="note">A map file holds the tileset, brush, size and strokes. Importing switches to its tileset and brush and replaces the map there. Brush template layouts from the optimizer (ISOM/optimized_layouts) open on the current brush if they list it, otherwise you pick a tileset and brush.</p>
+      </div><div style="display:grid;gap:8px">
+      <h3>View</h3>
+      <div class="row"><label class="chk">Zoom <select id="zoom"><option value="16">16 px</option><option value="24" selected>24 px</option><option value="32">32 px</option></select></label></div>
+      <label class="chk"><input type="checkbox" id="grid"> Diamond grid</label>
+      <label class="chk"><input type="checkbox" id="dim"> Dim map tiles outside this brush sample's tile pairs</label>
+      </div>
+    </div>
+    <div class="pane">
+      <div id="status"></div>
+      <div class="mapwrap"><canvas id="map"></canvas></div>
+      <div id="hover"></div>
+    </div>
+    <div class="pane list">
+      <h3>Tile pairs</h3>
+      <p class="note">Every tile pair of the brush and its parent transition, grouped by kind. ✓ means it is on the map. Hover one to find it; click to keep it highlighted.</p>
+      <label class="chk" id="unshownrow" hidden><input type="checkbox" id="onlyunshown"> Only unshown tile pairs</label>
+      <div id="pair-list"></div>
+    </div>
+  </div>
+</div>
+<dialog id="layoutpick"><h3 id="layouttitle"></h3><p class="note">Pick the tileset and brush to paint this layout on. Red entries are brushes the layout was tested on but does not fully cover.</p><div id="layoutlist"></div><div class="row"><button id="layoutcancel">Cancel</button></div></dialog>
+<script>
+__CORE__
+</script>
+<script>
+__DATA__
+</script>
+<script>
+__APP__
+</script>
+<script>__GLOSSARY__</script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

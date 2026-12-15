@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit of the vanilla tilesets</title>
+<!-- Built by tools/build_site.py from research/Vanilla-Tileset-Audit.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Audit of the vanilla tilesets</div>
+<h1 id="audit-of-the-vanilla-tilesets">Audit of the vanilla tilesets</h1>
+<p>What holds, and what doesn't, across every vanilla StarCraft tileset, from the ISOM point of view. These findings are the constraints behind <a href="../plans/Tileset-FileFormat-Changes.html">Tileset-FileFormat-Changes.md</a> and <a href="../plans/PyTILE-Redesign.html">PyTILE-Redesign.md</a>. Terms (links, stack connectors, shapes, LinkIds) are explained in <a href="../docs/ISOM.html">ISOM.md</a>.</p>
+<p><strong>Method.</strong> The tileset files were extracted from the game MPQs into a tileset folder (<code>TILESET_DIR</code>). Each CV5 was read directly, then run through Chkdraft's isomLinks table builder with Chkdraft's own terrain-type table and adjacency map for that tileset. The painting test painted every brush onto every other brush, three runs each. Reachability of individual tile pairs is covered separately in <a href="ISOM-Reachability.html">ISOM-Reachability.md</a>.</p>
+<p>This covers all 14 CV5 files: Badlands, Space Platform, Installation, Ashworld, Jungle, Desert, Ice and Twilight, plus the <code>-nc</code> twins of all except Space Platform and Installation. Each was checked with Chkdraft's own terrain-type table and adjacency map for that tileset.</p>
+<p><strong>Holds in every tileset:</strong></p>
+<ul>
+<li><strong>CV5 groups:</strong>
+<ul>
+<li>Terrain CV5 groups (all but doodads) all sit below 1024, and doodads start at exactly CV5 group 1024.</li>
+<li>No CV5 group below 1024 has terrain type 1 (doodad), and CV5 group 0 is the null group.</li>
+</ul>
+</li>
+<li><strong>Tile pairs:</strong> in every tile pair, the left half and right half have identical terrain type, links, stack connectors and null-tile pattern. Group flags are the exception, below.</li>
+<li><strong>Brushes:</strong> every brush has exactly one tile pair, with four equal soft links. Example: Desert CV5 group 2 is terrain type 2 Dirt with links <code>1,1,1,1</code>.</li>
+<li><strong>Links:</strong>
+<ul>
+<li>Soft links in use are 1–37; every hard link 49–56 is used.</li>
+<li>No value exceeds 63, and soft link 48 is never used, so the <code>&gt;=48</code> / <code>&gt;48</code> link key mismatch never triggers.</li>
+</ul>
+</li>
+<li><strong>Stack connectors:</strong>
+<ul>
+<li>The left stack word and right stack word (CV5 words 6 and 8) are always 0; stack top and stack bottom only use 0–3.</li>
+<li>Every set of CV5 groups sharing a link key (16–38 per tileset) is told apart by stack top.</li>
+</ul>
+</li>
+<li><strong>isomLinks tables:</strong>
+<ul>
+<li>Every tileset builds with no unfilled quadrants, and every transition finds its outer and inner brush.</li>
+<li>Borrowed quadrants (in JutInEast and JutInWest) are used by Badlands terrain type 28, Ashworld terrain types 13 and 14, and Jungle family terrain types 25, 26, 28, 29 and 30.</li>
+</ul>
+</li>
+<li><strong>Shared tables:</strong> Desert, Ice (Chkdraft's <code>Arctic</code>) and Twilight share Jungle's terrain-type numbering and adjacency map.</li>
+<li><strong>Painting test:</strong> painting every brush onto every other brush (about 2,800 strokes in total) never produced a hole, i.e. a rect with no matching CV5 group.</li>
+<li><strong>Doodads:</strong>
+<ul>
+<li>A doodad's CV5 groups are contiguous, one per map row it covers, and its height equals their count.</li>
+<li>Sizes are within 1–16, with no megatiles beyond the doodad's width.</li>
+<li>Ids are dense and appear in ascending order.</li>
+<li>Every tileset has a 262,144-byte <code>dddata.bin</code>.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Exceptions and corrections:</strong></p>
+<ul>
+<li><strong>Group flags can differ within a tile pair.</strong> Installation CV5 groups 240/241 have group flags <code>0x0281</code> / <code>0x8281</code>; the right half alone has the special placeable group flag.</li>
+<li><strong>The null tile is a real megatile.</strong> Space Platform's Space brush (CV5 group 2) has all slots set to megatile 0 and draws black space with it.</li>
+<li><strong>Terrain type 0 does not mean unused.</strong>
+<ul>
+<li>CV5 group 1 (creep group flag <code>0x40</code>) is the creep group in every tileset.</li>
+<li>Badlands, Ashworld and Installation also have 24, 54 and 32 other terrain type 0 CV5 groups with real megatiles, some walkable or high ground. These are direct tiles, placed as map tiles outside ISOM.</li>
+</ul>
+</li>
+<li><strong>Mismatched stack slot counts.</strong> Badlands has 24 <code>Dirt / Grass</code> stack connector joins between a 3-slot and a 5-slot CV5 group.</li>
+</ul>
+<p><strong><code>-nc</code> twins.</strong></p>
+<ul>
+<li>Their CV5 settings are identical to the regular files; only megatile references differ, and Ice-nc's CV5 is byte-identical to Ice's.</li>
+<li>The palettes differ only in roughly entries 1–22, the colour-cycling range, and the VX4/VR4 graphics differ.</li>
+<li>ISOM data is unaffected.</li>
+</ul>
+<p><strong>Transition example (Desert):</strong> CV5 group 36 is terrain type 34 with links <code>BR,BR,4,4</code> and stack top 1. CV5 group 38 is also terrain type 34, with links <code>1,1,BR,BR</code> and stack bottom 1, so CV5 group 36 stacks directly under CV5 group 38.</p>
+
+<footer>Built from <code>research/Vanilla-Tileset-Audit.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"batch":"Patch","W":6,"H":6,"seed":1,"iter":15000,"iters":15000,"rng":2964322048,"targets":[["Twilight","Mud"]],"cur":[[2,6,"B"],[1,3,"B"],[2,0,"B"]],"best":[[2,6,"B"],[2,0,"B"],[1,3,"B"]],"history":[],"got":16,"need":25,"per":["Twilight/Mud 16/25"],"placements":3,"complete":false,"secs":132.094,"updated":"2026-12-03T15:38:59.139Z"}

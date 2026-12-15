@@ -1,0 +1,47 @@
+{
+ "format": "isom-optimized-layout",
+ "version": 1,
+ "batch": "Raised Floor",
+ "key": "inner:20:24",
+ "pieces": 45,
+ "w": 18,
+ "h": 11,
+ "tiles": 198,
+ "clicks": [[2,6,"nB:in:37"],[7,5,"nP:out:45"],[5,1,"nB:in:37"],[8,6,"nB:in:37"],[3,1,"P"],[6,10,"nP:out:45"],[2,2,"B"],[7,9,"B"],[4,10,"B"],[9,9,"P"],[4,8,"P"],[4,2,"P"]],
+ "roles": {
+  "B": "the brush",
+  "P": "its parent brush (the field the map starts as)",
+  "nB:in:37": "a brush next to the brush on the inner side of their transition, ideally with 37 pieces",
+  "nP:out:45": "a brush next to the parent on the outer side of their transition, ideally with 45 pieces"
+ },
+ "source": "data/optimizer/progress/Raised Floor/18x11_s2.json",
+ "worksFor": [
+  {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Floor",
+   "parent": "Substructure",
+   "pieces": "45/45",
+   "mapping": {
+    "nB:in:37": "Roof",
+    "nP:out:45": "Bottomless Pit",
+    "P": "Substructure",
+    "B": "Floor"
+   },
+   "strokes": [[[2,6,6]],
+    [[7,5,7]],
+    [[5,1,6]],
+    [[8,6,6]],
+    [[3,1,2]],
+    [[6,10,7]],
+    [[2,2,3]],
+    [[7,9,3]],
+    [[4,10,3]],
+    [[9,9,2]],
+    [[4,8,2]],
+    [[4,2,2]]
+   ]
+  }
+ ],
+ "failsFor": []
+}

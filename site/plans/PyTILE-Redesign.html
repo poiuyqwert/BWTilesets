@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyTILE: improving it, or building a new tileset editor</title>
+<!-- Built by tools/build_site.py from plans/PyTILE-Redesign.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / PyTILE: improving it, or building a new tileset editor</div>
+<h1 id="pytile-improving-it-or-building-a-new-tileset-editor">PyTILE: improving it, or building a new tileset editor</h1>
+<p>This document gathers the PyTILE design work from the ISOM research. It covers two paths:</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-what-is-wrong-with-pytile-today">1. What is wrong with PyTILE today</a></li><li><a href="#2-constraints-any-editor-must-respect">2. Constraints any editor must respect</a></li><li><a href="#3-incremental-path-changes-to-todays-pytile">3. Incremental path: changes to today's PyTILE</a></li><li><a href="#4-from-scratch-organising-the-editor">4. From scratch: organising the editor</a></li><li><a href="#5-from-scratch-the-editors">5. From scratch: the editors</a></li><li><a href="#6-from-scratch-features-across-the-editor">6. From scratch: features across the editor</a></li><li><a href="#7-from-scratch-architecture">7. From scratch: architecture</a></li><li><a href="#8-decisions-to-make">8. Decisions to make</a></li><li><a href="#9-suggested-roadmap-from-scratch">9. Suggested roadmap (from scratch)</a></li><li><a href="#appendix-prototype-index">Appendix: prototype index</a></li></ul></nav>
+<ul>
+<li><strong>Incremental:</strong> changes to today's PyTILE that give the ISOM parts of a CV5 group proper editors (§3).</li>
+<li><strong>From scratch:</strong> a new tileset editor organised around terrain, tile pairs and doodads instead of raw groups (§4–§7).</li>
+</ul>
+<p>Background: <a href="../research/Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>, <a href="../research/ISOM-Reachability.html">ISOM-Reachability.md</a> and <a href="../research/Brush-Sample-Layouts.html">Brush-Sample-Layouts.md</a>. The format changes both paths depend on are in <a href="Tileset-FileFormat-Changes.html">Tileset-FileFormat-Changes.md</a> (referred to as <strong>FF §n</strong> below). How ISOM works is in <a href="../docs/ISOM.html">ISOM.md</a> and <a href="../explainers/ISOM.html">ISOM.html</a>. The prototypes referred to are built into <code>site/prototypes/</code>.</p>
+<p>Paths: <code>pyms/</code> is <code>PyMS/PyMS/</code>.</p>
+<hr />
+<h2 id="1-what-is-wrong-with-pytile-today">1. What is wrong with PyTILE today</h2>
+<ul>
+<li><strong>ISOM data is presented as unknowns.</strong> The group editor has &quot;Edge Types*&quot; and &quot;Piece Types*&quot; panels of raw integers, the links and stack connectors (<code>pyms/PyTILE/PyTILE.py:346-359</code>), with the tooltip &quot;Unsure if StarEdit actually uses these&quot;. The right link's tooltip says &quot;to the left&quot;, and the Piece Types description doesn't match what map editors do with the stack connectors.</li>
+<li><strong>The Type entry gives no terrain type names.</strong> Its tooltip calls 0 &quot;unused/unplaceable&quot;, but terrain type 0 is &quot;not part of ISOM&quot; (the creep group, direct tiles).</li>
+<li><strong>Everything is a group.</strong> Terrain and doodads share one megatile-group palette. A rect of terrain is really a <em>tile pair</em> of groups, and a doodad is really <em>several consecutive</em> groups, but neither is shown that way.</li>
+<li><strong>Relationships are invisible.</strong> Which brushes border which, which tile pairs fill a transition's 14 shapes, and which groups stack into a cliff's face rows can't be seen anywhere.</li>
+<li><strong>No way to see the result.</strong> Nothing shows what painting with the tileset would produce, which is the only end-to-end test of its ISOM data.</li>
+<li><strong>Building a new tileset is impractical.</strong> Import/export works on graphics sheets and settings text for ranges of ids, not on a tileset as a whole.</li>
+</ul>
+<h2 id="2-constraints-any-editor-must-respect">2. Constraints any editor must respect</h2>
+<p>These come from the audit of all vanilla tilesets; FF §2 has the full list.</p>
+<ul>
+<li>Terrain is edited as <strong>tile pairs</strong> (even CV5 group = left half, odd = right half, same slot number). Settings are shared, but <strong>group flags can differ per half</strong>.</li>
+<li><strong>Group numbers never change silently</strong>: maps store <code>16 × CV5 group + slot</code>.</li>
+<li><strong>Terrain type 0 is not &quot;unused&quot;</strong>, and <strong>megatile 0 (the null tile) is a real megatile</strong>.</li>
+<li>The <strong>terrain-type table is fixed per tileset kind</strong> and hardcoded in map editors. A tileset only gets ISOM painting by being laid out like one of the 8 vanilla tileset kinds.</li>
+<li><code>-nc</code> twins share all settings with their regular tileset; only art and palette differ.</li>
+</ul>
+<hr />
+<h2 id="3-incremental-path-changes-to-todays-pytile">3. Incremental path: changes to today's PyTILE</h2>
+<p>These are <a href="../docs/ISOM.html#9b-replace-the-edge-types--piece-types-panels-in-the-group-editor">ISOM.md §9b–§9e</a>, summarised. They need FF §3.1–§3.4.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Change</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group editor</td>
+<td>Replace the Edge/Piece panels with an <strong>ISOM</strong> panel: a named Terrain Type dropdown (<code>0 – Not ISOM</code>, <code>1 – Doodad</code>, brush names, <code>Transition 34 (Dirt / High Dirt)</code>); link dropdowns (<code>None</code>, <code>Soft n</code>, <code>BL (49)</code> … <code>RH (56)</code>); Stack top/Stack bottom with &quot;stacks under / over&quot; group lists; a Tile pair label with an <strong>Apply to tile pair</strong> button; a read-only <strong>shape quadrant</strong> label (&quot;Transition 34 · EdgeNW NE shape quadrant&quot;). Fix the tooltip typo, rename the copy-settings categories, rewrite <code>Help/Programs/PyTILE/Tile_Groups.md</code> and <code>Help/Files/Tilesets/CV5.md</code>.</td>
+<td>FF §3.1, §3.2</td>
+</tr>
+<tr>
+<td>Validation report</td>
+<td>Run the ISOM analysis and list issues in a <code>UI.ReportList</code>; double-click selects the group.</td>
+<td>FF §3.3</td>
+</tr>
+<tr>
+<td>ISOM Browser</td>
+<td>A dialog modelled on <code>Placeability.py</code>: terrain types on the left, a 14-shape grid per transition on the right, a Stacks view of cliff stacks, double-click to select a group.</td>
+<td>FF §3.3</td>
+</tr>
+<tr>
+<td>Sandbox</td>
+<td>A small paintable map rendering the tileset's own megatiles.</td>
+<td>FF §3.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>This path is the least disruptive and can ship step by step. It doesn't address the &quot;everything is a group&quot; problem.</p>
+<hr />
+<h2 id="4-from-scratch-organising-the-editor">4. From scratch: organising the editor</h2>
+<h3 id="41-workspaces">4.1 Workspaces</h3>
+<p>Three options were considered:</p>
+<ul>
+<li><strong>A. One tab per kind of thing:</strong> Brushes · Transitions · Doodads · Direct tiles · Art library · Check · Preview. Simple, but a transition only makes sense next to the two brushes it joins, and a single tab hides that.</li>
+<li><strong>B. A terrain navigator plus tabs.</strong> One <strong>Terrain</strong> workspace with a navigator of brushes and transitions; everything else in its own tab. <strong>Recommended.</strong></li>
+<li><strong>C. Document style:</strong> one canvas with IDE-like panels. The most flexible, the most work, and a poor fit for Tk.</li>
+</ul>
+<p>With option B the top level is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Workspace</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terrain</strong></td>
+<td>Navigator → Brush editor / Transition editor / Stack editor</td>
+</tr>
+<tr>
+<td><strong>Doodads</strong></td>
+<td>One entry per doodad (w × h), not per group</td>
+</tr>
+<tr>
+<td><strong>Direct tiles</strong></td>
+<td>Terrain type 0 tile pairs: the creep group and direct tiles, labelled &quot;not ISOM&quot;</td>
+</tr>
+<tr>
+<td><strong>Art library</strong></td>
+<td>Megatiles, minitiles, palette, where-used</td>
+</tr>
+<tr>
+<td><strong>Check</strong></td>
+<td>Live validation list, with an issue count always visible</td>
+</tr>
+<tr>
+<td><strong>Preview</strong></td>
+<td>ISOM painting sandbox</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-the-terrain-navigator-views-explored">4.2 The terrain navigator: views explored</h3>
+<p><strong>Prototype:</strong> <a href="../prototypes/TerrainNavigator.html">TerrainNavigator.html</a>. It loads all 8 tilesets and has seven interchangeable navigator views over the same brush and transition editors. Findings from using it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it is</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Graph</strong></td>
+<td>Brushes as boxes, transitions as connections, laid out from the root brush</td>
+<td>Shows structure well, needs a custom canvas. Line style marks transitions with stacks.</td>
+</tr>
+<tr>
+<td><strong>Diamonds</strong></td>
+<td>The same tree top-to-bottom, each brush and transition drawn as an ISOM diamond of real megatiles</td>
+<td>Attractive, but large.</td>
+</tr>
+<tr>
+<td><strong>Map</strong></td>
+<td>One generated map containing every brush and transition, nested as rectangles; hover names, click opens</td>
+<td>The most intuitive to explore, but <strong>incomplete</strong>: rectangles never produce JutIn notches, strip shapes, many stack variants or transition contacts. It shows only ~62–70% of the tile pairs painting can produce (e.g. Twilight 216 of 307; see <a href="../research/ISOM-Reachability.html#2-nested-rectangles-miss-about-a-third-of-the-tile-pairs">ISOM-Reachability.md §2</a>).</td>
+</tr>
+<tr>
+<td><strong>Matrix</strong></td>
+<td>Brush × brush grid; each entry holds the transition, or how many steps apart the brushes are and what painting goes through</td>
+<td>Best for spotting which brushes can't meet directly.</td>
+</tr>
+<tr>
+<td><strong>Outline</strong></td>
+<td>Collapsible list brush → transition → brush</td>
+<td>Maps directly onto a Tk <code>Treeview</code>; the cheapest to build.</td>
+</tr>
+<tr>
+<td><strong>Gallery</strong></td>
+<td>Cards: brushes, then transitions grouped by outer brush</td>
+<td>The &quot;brushes / transitions&quot; tab idea as one view.</td>
+</tr>
+<tr>
+<td><strong>Brushes</strong></td>
+<td>A tree of brushes only. Each brush shows its brush sample, painted on its parent brush, that contains <strong>every</strong> tile pair of its parent transition; hover/click diamonds to open the brush or transition at that shape. The root brush's brush sample is all base brush.</td>
+<td>Best for &quot;show me everything this brush can produce&quot;. Each transition belongs to exactly one brush (its child brush), so nothing is shown twice.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Recommendation:</strong> an Outline-style tree (cheap in Tk) whose brush entries open a <strong>Brushes-style brush sample</strong> in the editor pane, with Matrix as a secondary view for reachability. The Graph view is worth it only if a custom canvas widget is planned anyway.</p>
+<h3 id="43-brush-samples-use-the-brush-template-layouts">4.3 Brush samples: use the brush template layouts</h3>
+<p>The Brushes view first used generated brush samples: a greedy search over random candidate brush samples, up to 76 × 51 map tiles. <strong>Prototype:</strong> <a href="../prototypes/IsomSamplePainter.html">IsomSamplePainter.html</a> was built to paint smaller ones by hand, with a live checklist of which tile pairs are shown on the map. It also has a tab showing the generated brush sample with the same checklist, export/import, and import of the optimizer's layout files.</p>
+<p>What painting brush samples taught:</p>
+<ul>
+<li>A brush's <strong>tile pair list</strong> is its own tile pair plus every tile pair of its parent transition, split into <em>shape pairs</em> (fill a shape quadrant) and <em>stack pairs</em> (only reachable by continuing a stack from the stack row above).</li>
+<li><strong>Some tile pairs need a third brush.</strong> The under-cliff tile pairs of every Basin brush template brush only appear where a cliff transition of a neighbouring brush comes down to the shore. In Twilight, Water and High Dirt always have a diamond of the cliff transition and a diamond of the shore between them. The under-cliff tile pairs appear only when the Water diamond is exactly <strong>3 diamond steps below</strong> a High Dirt diamond: closer and the later paint overwrites the earlier, further and Dirt alone separates them. Several Water diamonds around one cliff merge and lose tile pairs, so three separate cliffs are needed.</li>
+<li>The simulated-annealing optimizer (<code>tools/</code>, described in <a href="../research/Brush-Sample-Layouts.html">Brush-Sample-Layouts.md</a>) then found minimal layouts for every brush. It groups them into <strong>7 brush templates, each sharing one layout</strong> expressed in role tokens (FF §3.7):</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Brush template</th>
+<th>Map</th>
+<th>Brushes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root (root brushes)</td>
+<td>2 × 1</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Speckle (12 shape pairs + 2 stack pairs)</td>
+<td>8 × 5</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Patch (16 + 8)</td>
+<td>10 × 9</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Plateau (20 + 16, inner)</td>
+<td>14 × 9</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Pit (20 + 16, outer)</td>
+<td>14 × 10</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Raised Floor (20 + 24, inner)</td>
+<td>18 × 11</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Basin (20 + 24, outer)</td>
+<td>18 × 12</td>
+<td>9</td>
+</tr>
+</tbody>
+</table></div>
+<p>For comparison, the generated Twilight Water brush sample was 68 × 50 (3,400 map tiles) and the first hand-painted one 70 × 24; the Basin brush template's layout is 216 map tiles. An editor should replay these layouts for its brush samples. They are small enough to show every tile pair at a readable zoom, and resolving role tokens through the brush tree makes them work for any tileset laid out like a vanilla tileset kind.</p>
+<hr />
+<h2 id="5-from-scratch-the-editors">5. From scratch: the editors</h2>
+<p>Most of these appear, read-only, in <code>TerrainNavigator.html</code>.</p>
+<p><strong>Brush editor</strong></p>
+<ul>
+<li>The tile pair as one 64 × 32 unit, with a 16-column slot strip marking common slots, the null tile gap and rare slots.</li>
+<li>The brush link named automatically (&quot;Dirt surface&quot;); LinkId and ISOM value shown read-only from the tileset kind's terrain-type table.</li>
+<li>Group flags edited per half, &quot;same on both halves&quot; by default.</li>
+<li>A tiling preview using the real common/rare choice (1 in 20 rare), with Re-roll.</li>
+<li>The brush's brush sample (§4.3) and its transitions, each saying whether this brush is the outer or inner brush.</li>
+</ul>
+<p><strong>Transition editor</strong></p>
+<ul>
+<li>A <strong>shape matrix</strong>: the 14 shapes rendered in context, each shape quadrant showing its matched tile pair. Unfilled, ambiguous and <strong>borrowed</strong> quadrants are marked: JutInEast and JutInWest shape quadrants filled from Edge shapes, e.g. Twilight <code>Crushed Rock / Flagstones</code>.</li>
+<li>Dropping a tile pair onto a shape quadrant writes the shape template's hard links.</li>
+<li>An editable per-shape diagram of arms and LinkIds (the diamond anatomy from ISOM.html).</li>
+<li>Sub-tabs as in the prototype: <strong>Shapes</strong>, <strong>Stacks</strong>, <strong>Pairs</strong> (each tile pair with its links, stack connectors and how many shape quadrants it fills).</li>
+</ul>
+<p><strong>Stack editor</strong></p>
+<ul>
+<li>A column view of each stack with the stack connectors between stack rows.</li>
+<li>Stack variants: groups that share a link key, listed with the stack top that tells them apart.</li>
+<li>A warning when stacked groups have different slot counts (Badlands has 24 cases in Grass and Dirt transitions).</li>
+</ul>
+<p><strong>Doodad editor</strong></p>
+<ul>
+<li>The whole w × h doodad, with the placeability grid overlaid. This replaces the Placeability dialog.</li>
+<li>Overlay sprite/unit, name from <code>stat_txt.tbl</code>, doodad flags.</li>
+<li>Group allocation handled by the model layer (FF §3.5): find a free run of <code>height</code> groups and grow or shrink it.</li>
+</ul>
+<p><strong>Direct tiles</strong></p>
+<ul>
+<li>Terrain type 0 tile pairs, the creep group first, edited like brushes without links or stack connectors, never reported as unused.</li>
+</ul>
+<p><strong>Art library</strong></p>
+<ul>
+<li>Where-used for every megatile and minitile; a duplicate finder that also catches flipped minitiles; minitile flags painted as overlays; the palette with the colour-cycling range marked; <code>-nc</code> twin art next to each other.</li>
+</ul>
+<p><strong>Preview</strong></p>
+<ul>
+<li>The painting sandbox: pick a brush, paint, step through a stroke, and overlay ISOM values, links and LinkIds. <code>ISOM.html</code> §8 shows the step-through, and <code>IsomSamplePainter.html</code> shows painting with map border resizing, undo, crop and a tile pair checklist.</li>
+<li>One click away from every other editor (&quot;preview this transition&quot;).</li>
+</ul>
+<hr />
+<h2 id="6-from-scratch-features-across-the-editor">6. From scratch: features across the editor</h2>
+<ul>
+<li><strong>Tileset kind chosen up front</strong>: guessed from the file name, overridable (FF §3.2). It decides the terrain-type table, brush names and transition names.</li>
+<li><strong>Stable group numbers</strong>; &quot;Compact&quot; is a separate command with a warning.</li>
+<li><strong>-nc twin groups</strong>: a tileset and its <code>-nc</code> twin open together; settings edited once, art and palette per twin.</li>
+<li><strong>Consistent value styling</strong>: group numbers, ISOM values, links, LinkIds, stack connectors and slots each get their own look everywhere, with hover reminders, as in <code>ISOM.html</code>.</li>
+<li><strong>Cross-links</strong>: every group, megatile, brush, transition and shape quadrant reference is clickable. Back/Forward history and a breadcrumb trail, as in the navigator prototype.</li>
+<li><strong>Undo/redo</strong> across all workspaces, with descriptive entries (&quot;Set links of tile pair 38&quot;).</li>
+<li><strong>Continuous checking</strong> feeding the Check workspace, every issue linking to its location.</li>
+<li><strong>Soft link names</strong>, derived from the brush that owns each soft link and editable, stored in editor config since the format can't hold them.</li>
+<li><strong>Whole-tileset import/export</strong> using the package format (FF §3.6), and &quot;new tileset from kind&quot;.</li>
+</ul>
+<hr />
+<h2 id="7-from-scratch-architecture">7. From scratch: architecture</h2>
+<ul>
+<li><strong>Data:</strong> the model layer (FF §3.5) for editing, the ISOM module (FF §3.3) for analysis and the brush tree, painting (FF §3.4) for brush samples and preview. The editor never touches raw CV5 words except in an &quot;Advanced / raw&quot; view.</li>
+<li><strong>UI toolkit:</strong> stay on Tk/UIKit for consistency with PyMS. Everything prototyped is a tree, lists, canvases of megatile images and simple vector overlays, all doable in Tk. The graph and diamond views are the only ones that need real custom drawing.</li>
+<li><strong>Rendering:</strong> megatile previews go through a cache of <code>PhotoImage</code>s keyed by megatile, like <code>megatile_to_photo</code> today, but living in the UI package (FF §5).</li>
+<li><strong>Reference implementation:</strong> <code>src/core.js</code> (ISOM tables, painting, tile conversion), <code>src/prototypes/navigator/views.js</code> / <code>nav.js</code> (navigator views and editors) and <code>src/prototypes/painter/painter.js</code> (brush sample painting, tile pair checklist, layout import).</li>
+<li><strong>Tests:</strong> UITests per workspace (navigation follows selection, editors round-trip raw values, Check issues select their location), on top of the FileFormats tests in FF §4.</li>
+</ul>
+<hr />
+<h2 id="8-decisions-to-make">8. Decisions to make</h2>
+<ol>
+<li><strong>Path:</strong> incremental (§3), from scratch, or incremental first while the model layer is built.</li>
+<li><strong>Navigation:</strong> option B (navigator plus tabs) or option A (flat tabs), and which navigator view (§4.2).</li>
+<li><strong>New app or replace:</strong> a new editor beside PyTILE avoids breaking users but means two editors for a while.</li>
+<li><strong><code>-nc</code> twins:</strong> support -nc twin groups from the start, or later.</li>
+<li><strong>Custom terrain tables:</strong> skip, or design the table as data now (FF §5).</li>
+</ol>
+<h2 id="9-suggested-roadmap-from-scratch">9. Suggested roadmap (from scratch)</h2>
+<ol>
+<li><strong>Foundation:</strong> FF §3.1–§3.5 with round-trip, ISOM and layout-coverage tests. No UI.</li>
+<li><strong>Main window:</strong> workspaces, the Terrain navigator, Brush editor, Direct tiles, and the Check panel.</li>
+<li><strong>Terrain editing:</strong> Transition and Stack editors, with brush samples from the brush template layouts.</li>
+<li><strong>Doodads and art:</strong> Doodad editor and Art library.</li>
+<li><strong>Preview</strong> sandbox.</li>
+<li><strong>Package</strong> import/export and &quot;new tileset from kind&quot;.</li>
+<li><strong>-nc twins and polish:</strong> <code>-nc</code> twin groups, value styling, Help docs.</li>
+</ol>
+<h2 id="appendix-prototype-index">Appendix: prototype index</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Prototype</th>
+<th>Where</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISOM explainer</td>
+<td><a href="../explainers/ISOM.html"><code>src/explainers/ISOM.html</code></a></td>
+<td>How ISOM works, step by step, on real Twilight data. Section 8 is a paint-and-step sandbox.</td>
+</tr>
+<tr>
+<td>Terrain navigator</td>
+<td><a href="../prototypes/TerrainNavigator.html"><code>site/prototypes/TerrainNavigator.html</code></a></td>
+<td>Option B workspace: 7 navigator views, read-only Brush and Transition editors, tileset switching, Back/Forward.</td>
+</tr>
+<tr>
+<td>ISOM sample painter</td>
+<td><a href="../prototypes/IsomSamplePainter.html"><code>site/prototypes/IsomSamplePainter.html</code></a></td>
+<td>Paint a brush sample with a live tile pair checklist; compare with the generated brush sample; export/import maps; import optimized layouts.</td>
+</tr>
+<tr>
+<td>Painter maps</td>
+<td><code>data/maps/</code></td>
+<td>Twilight Water: the first hand-painted map (70 × 24) and two optimizer results (20 × 14, 18 × 12); the Badlands High Dirt sample used by the Shape Templates Pattern tab.</td>
+</tr>
+<tr>
+<td>Brush template layouts</td>
+<td><code>data/optimizer/layouts/</code></td>
+<td>One layout in role tokens per brush template, with the brushes it was verified on.</td>
+</tr>
+<tr>
+<td>Sources</td>
+<td><code>src/</code>, <code>tools/</code>, <code>data/</code></td>
+<td>Everything needed to rebuild the pages and rerun the generator and optimizer (see the <a href="../index.html">README</a>).</td>
+</tr>
+</tbody>
+</table></div>
+
+<footer>Built from <code>plans/PyTILE-Redesign.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

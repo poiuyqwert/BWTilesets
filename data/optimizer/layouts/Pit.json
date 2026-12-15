@@ -1,0 +1,46 @@
+{
+ "format": "isom-optimized-layout",
+ "version": 1,
+ "batch": "Pit",
+ "key": "outer:20:16",
+ "pieces": 37,
+ "w": 14,
+ "h": 10,
+ "tiles": 140,
+ "clicks": [[4,0,"B"],[1,3,"B"],[4,2,"B"],[0,8,"nP:out:45"],[3,5,"B"],[4,4,"P"],[3,1,"P"],[0,8,"B"],[3,9,"nP:in:25"],[4,8,"B"],[5,5,"B"]],
+ "roles": {
+  "B": "the brush",
+  "P": "its parent brush (the field the map starts as)",
+  "nP:out:45": "a brush next to the parent on the outer side of their transition, ideally with 45 pieces",
+  "nP:in:25": "a brush next to the parent on the inner side of their transition, ideally with 25 pieces"
+ },
+ "source": "data/optimizer/progress/Pit/14x10_s2.json",
+ "worksFor": [
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Rusty Pit",
+   "parent": "Platform",
+   "pieces": "37/37",
+   "mapping": {
+    "B": "Rusty Pit",
+    "nP:out:45": "Space",
+    "P": "Platform",
+    "nP:in:25": "Dark Platform"
+   },
+   "strokes": [[[4,0,9]],
+    [[1,3,9]],
+    [[4,2,9]],
+    [[0,8,2]],
+    [[3,5,9]],
+    [[4,4,3]],
+    [[3,1,3]],
+    [[0,8,9]],
+    [[3,9,11]],
+    [[4,8,9]],
+    [[5,5,9]]
+   ]
+  }
+ ],
+ "failsFor": []
+}

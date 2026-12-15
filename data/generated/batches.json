@@ -1,0 +1,863 @@
+{
+ "Field": {
+  "name": "Field",
+  "key": "root",
+  "members": [
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Dirt",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Platform",
+    "index": 3,
+    "pieces": 1
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Substructure",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "Dirt",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Dirt",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Dirt",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Snow",
+    "index": 2,
+    "pieces": 1
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Dirt",
+    "index": 2,
+    "pieces": 1
+   }
+  ],
+  "representative": {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Dirt",
+   "index": 2,
+   "pieces": 1
+  }
+ },
+ "Patch": {
+  "name": "Patch",
+  "key": "inner:16:8",
+  "members": [
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Mud",
+    "index": 4,
+    "parent": "Dirt",
+    "transition": 22,
+    "pieces": 25
+   },
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Grass",
+    "index": 6,
+    "parent": "Dirt",
+    "transition": 20,
+    "pieces": 25
+   },
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "High Grass",
+    "index": 7,
+    "parent": "High Dirt",
+    "transition": 21,
+    "pieces": 25
+   },
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Asphalt",
+    "index": 14,
+    "parent": "Dirt",
+    "transition": 27,
+    "pieces": 25
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Dark Platform",
+    "index": 11,
+    "parent": "Platform",
+    "transition": 13,
+    "pieces": 25
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Plating",
+    "index": 4,
+    "parent": "Platform",
+    "transition": 14,
+    "pieces": 25
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Solar Array",
+    "index": 7,
+    "parent": "Platform",
+    "transition": 16,
+    "pieces": 25
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "High Plating",
+    "index": 6,
+    "parent": "High Platform",
+    "transition": 15,
+    "pieces": 25
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Substructure Plating",
+    "index": 4,
+    "parent": "Substructure",
+    "transition": 10,
+    "pieces": 25
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Plating",
+    "index": 5,
+    "parent": "Floor",
+    "transition": 11,
+    "pieces": 25
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Substructure Panels",
+    "index": 8,
+    "parent": "Substructure",
+    "transition": 14,
+    "pieces": 25
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "Lava",
+    "index": 3,
+    "parent": "Dirt",
+    "transition": 11,
+    "pieces": 25
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "Broken Rock",
+    "index": 9,
+    "parent": "Dirt",
+    "transition": 15,
+    "pieces": 25
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "High Lava",
+    "index": 5,
+    "parent": "High Dirt",
+    "transition": 12,
+    "pieces": 25
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Mud",
+    "index": 4,
+    "parent": "Dirt",
+    "transition": 22,
+    "pieces": 25
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Jungle",
+    "index": 8,
+    "parent": "Dirt",
+    "transition": 23,
+    "pieces": 25
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "High Jungle",
+    "index": 10,
+    "parent": "High Dirt",
+    "transition": 24,
+    "pieces": 25
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Dried Mud",
+    "index": 4,
+    "parent": "Dirt",
+    "transition": 22,
+    "pieces": 25
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Sand Dunes",
+    "index": 8,
+    "parent": "Dirt",
+    "transition": 23,
+    "pieces": 25
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "High Sand Dunes",
+    "index": 10,
+    "parent": "High Dirt",
+    "transition": 24,
+    "pieces": 25
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Moguls",
+    "index": 4,
+    "parent": "Snow",
+    "transition": 22,
+    "pieces": 25
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Dirt",
+    "index": 8,
+    "parent": "Snow",
+    "transition": 23,
+    "pieces": 25
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "High Dirt",
+    "index": 10,
+    "parent": "High Snow",
+    "transition": 24,
+    "pieces": 25
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Mud",
+    "index": 4,
+    "parent": "Dirt",
+    "transition": 22,
+    "pieces": 25
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Crushed Rock",
+    "index": 8,
+    "parent": "Dirt",
+    "transition": 23,
+    "pieces": 25
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "High Crushed Rock",
+    "index": 10,
+    "parent": "High Dirt",
+    "transition": 24,
+    "pieces": 25
+   }
+  ],
+  "representative": {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Mud",
+   "index": 4,
+   "parent": "Dirt",
+   "transition": 22,
+   "pieces": 25
+  }
+ },
+ "Cliff": {
+  "name": "Cliff",
+  "key": "inner:20:16",
+  "members": [
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "High Dirt",
+    "index": 3,
+    "parent": "Dirt",
+    "transition": 34,
+    "pieces": 37
+   },
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Structure",
+    "index": 18,
+    "parent": "Asphalt",
+    "transition": 31,
+    "pieces": 37
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "High Platform",
+    "index": 5,
+    "parent": "Platform",
+    "transition": 21,
+    "pieces": 37
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Elevated Catwalk",
+    "index": 10,
+    "parent": "Platform",
+    "transition": 19,
+    "pieces": 37
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Roof",
+    "index": 6,
+    "parent": "Floor",
+    "transition": 13,
+    "pieces": 37
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "High Dirt",
+    "index": 4,
+    "parent": "Dirt",
+    "transition": 16,
+    "pieces": 37
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Temple",
+    "index": 16,
+    "parent": "Jungle",
+    "transition": 32,
+    "pieces": 37
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "High Dirt",
+    "index": 3,
+    "parent": "Dirt",
+    "transition": 34,
+    "pieces": 37
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "High Temple",
+    "index": 17,
+    "parent": "High Jungle",
+    "transition": 33,
+    "pieces": 37
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Compound",
+    "index": 16,
+    "parent": "Sand Dunes",
+    "transition": 32,
+    "pieces": 37
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "High Dirt",
+    "index": 3,
+    "parent": "Dirt",
+    "transition": 34,
+    "pieces": 37
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "High Compound",
+    "index": 17,
+    "parent": "High Sand Dunes",
+    "transition": 33,
+    "pieces": 37
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Outpost",
+    "index": 16,
+    "parent": "Dirt",
+    "transition": 32,
+    "pieces": 37
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "High Snow",
+    "index": 3,
+    "parent": "Snow",
+    "transition": 34,
+    "pieces": 37
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "High Outpost",
+    "index": 17,
+    "parent": "High Dirt",
+    "transition": 33,
+    "pieces": 37
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Basilica",
+    "index": 16,
+    "parent": "Crushed Rock",
+    "transition": 32,
+    "pieces": 37
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "High Dirt",
+    "index": 3,
+    "parent": "Dirt",
+    "transition": 34,
+    "pieces": 37
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "High Basilica",
+    "index": 17,
+    "parent": "High Crushed Rock",
+    "transition": 33,
+    "pieces": 37
+   }
+  ],
+  "representative": {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "High Dirt",
+   "index": 3,
+   "parent": "Dirt",
+   "transition": 34,
+   "pieces": 37
+  }
+ },
+ "Shore": {
+  "name": "Shore",
+  "key": "outer:20:24",
+  "members": [
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Water",
+    "index": 5,
+    "parent": "Dirt",
+    "transition": 35,
+    "pieces": 45
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Space",
+    "index": 2,
+    "parent": "Platform",
+    "transition": 20,
+    "pieces": 45
+   },
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Low Platform",
+    "index": 8,
+    "parent": "Platform",
+    "transition": 17,
+    "pieces": 45
+   },
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Bottomless Pit",
+    "index": 7,
+    "parent": "Substructure",
+    "transition": 15,
+    "pieces": 45
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "Magma",
+    "index": 8,
+    "parent": "Dirt",
+    "transition": 17,
+    "pieces": 45
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Water",
+    "index": 5,
+    "parent": "Dirt",
+    "transition": 35,
+    "pieces": 45
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Tar",
+    "index": 5,
+    "parent": "Dirt",
+    "transition": 35,
+    "pieces": 45
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Ice",
+    "index": 5,
+    "parent": "Snow",
+    "transition": 35,
+    "pieces": 45
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Water",
+    "index": 5,
+    "parent": "Dirt",
+    "transition": 35,
+    "pieces": 45
+   }
+  ],
+  "representative": {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Water",
+   "index": 5,
+   "parent": "Dirt",
+   "transition": 35,
+   "pieces": 45
+  }
+ },
+ "Speckle": {
+  "name": "Speckle",
+  "key": "inner:12:2",
+  "members": [
+   {
+    "tileset": "badlands",
+    "label": "Badlands",
+    "brush": "Rocky Ground",
+    "index": 15,
+    "parent": "Dirt",
+    "transition": 28,
+    "pieces": 15
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "Shale",
+    "index": 6,
+    "parent": "Dirt",
+    "transition": 13,
+    "pieces": 15
+   },
+   {
+    "tileset": "ashworld",
+    "label": "Ashworld",
+    "brush": "High Shale",
+    "index": 7,
+    "parent": "High Dirt",
+    "transition": 14,
+    "pieces": 15
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Rocky Ground",
+    "index": 15,
+    "parent": "Dirt",
+    "transition": 28,
+    "pieces": 15
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Ruins",
+    "index": 11,
+    "parent": "Jungle",
+    "transition": 25,
+    "pieces": 15
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "Raised Jungle",
+    "index": 9,
+    "parent": "Jungle",
+    "transition": 29,
+    "pieces": 15
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "High Ruins",
+    "index": 12,
+    "parent": "High Jungle",
+    "transition": 26,
+    "pieces": 15
+   },
+   {
+    "tileset": "jungle",
+    "label": "Jungle",
+    "brush": "High Raised Jungle",
+    "index": 13,
+    "parent": "High Jungle",
+    "transition": 30,
+    "pieces": 15
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Rocky Ground",
+    "index": 15,
+    "parent": "Dirt",
+    "transition": 28,
+    "pieces": 15
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Crags",
+    "index": 11,
+    "parent": "Sand Dunes",
+    "transition": 25,
+    "pieces": 15
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "Sandy Sunken Pit",
+    "index": 9,
+    "parent": "Sand Dunes",
+    "transition": 29,
+    "pieces": 15
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "High Crags",
+    "index": 12,
+    "parent": "High Sand Dunes",
+    "transition": 26,
+    "pieces": 15
+   },
+   {
+    "tileset": "Desert",
+    "label": "Desert",
+    "brush": "High Sandy Sunken Pit",
+    "index": 13,
+    "parent": "High Sand Dunes",
+    "transition": 30,
+    "pieces": 15
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Rocky Snow",
+    "index": 15,
+    "parent": "Snow",
+    "transition": 28,
+    "pieces": 15
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Grass",
+    "index": 11,
+    "parent": "Dirt",
+    "transition": 25,
+    "pieces": 15
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "Water",
+    "index": 9,
+    "parent": "Dirt",
+    "transition": 29,
+    "pieces": 15
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "High Grass",
+    "index": 12,
+    "parent": "High Dirt",
+    "transition": 26,
+    "pieces": 15
+   },
+   {
+    "tileset": "Ice",
+    "label": "Ice",
+    "brush": "High Water",
+    "index": 13,
+    "parent": "High Dirt",
+    "transition": 30,
+    "pieces": 15
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Crevices",
+    "index": 15,
+    "parent": "Dirt",
+    "transition": 28,
+    "pieces": 15
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Flagstones",
+    "index": 11,
+    "parent": "Crushed Rock",
+    "transition": 25,
+    "pieces": 15
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "Sunken Ground",
+    "index": 9,
+    "parent": "Crushed Rock",
+    "transition": 29,
+    "pieces": 15
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "High Flagstones",
+    "index": 12,
+    "parent": "High Crushed Rock",
+    "transition": 26,
+    "pieces": 15
+   },
+   {
+    "tileset": "Twilight",
+    "label": "Twilight",
+    "brush": "High Sunken Ground",
+    "index": 13,
+    "parent": "High Crushed Rock",
+    "transition": 30,
+    "pieces": 15
+   }
+  ],
+  "representative": {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Crevices",
+   "index": 15,
+   "parent": "Dirt",
+   "transition": 28,
+   "pieces": 15
+  }
+ },
+ "Pit": {
+  "name": "Pit",
+  "key": "outer:20:16",
+  "members": [
+   {
+    "tileset": "platform",
+    "label": "Space Platform",
+    "brush": "Rusty Pit",
+    "index": 9,
+    "parent": "Platform",
+    "transition": 18,
+    "pieces": 37
+   }
+  ],
+  "representative": {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Rusty Pit",
+   "index": 9,
+   "parent": "Platform",
+   "transition": 18,
+   "pieces": 37
+  }
+ },
+ "Raised Floor": {
+  "name": "Raised Floor",
+  "key": "inner:20:24",
+  "members": [
+   {
+    "tileset": "install",
+    "label": "Installation",
+    "brush": "Floor",
+    "index": 3,
+    "parent": "Substructure",
+    "transition": 12,
+    "pieces": 45
+   }
+  ],
+  "representative": {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Floor",
+   "index": 3,
+   "parent": "Substructure",
+   "transition": 12,
+   "pieces": 45
+  }
+ }
+}

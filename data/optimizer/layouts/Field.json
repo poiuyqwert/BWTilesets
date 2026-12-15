@@ -1,0 +1,91 @@
+{
+ "format": "isom-optimized-layout",
+ "version": 1,
+ "batch": "Field",
+ "key": "root",
+ "pieces": 1,
+ "w": 2,
+ "h": 1,
+ "tiles": 2,
+ "clicks": [],
+ "roles": {
+  "B": "the brush",
+  "P": "its parent brush (the field the map starts as)"
+ },
+ "source": "no clicks: the map starts filled with the field",
+ "worksFor": [
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "Dirt",
+   "parent": "Dirt",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "platform",
+   "label": "Space Platform",
+   "brush": "Platform",
+   "parent": "Platform",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "install",
+   "label": "Installation",
+   "brush": "Substructure",
+   "parent": "Substructure",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "Dirt",
+   "parent": "Dirt",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Dirt",
+   "parent": "Dirt",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Dirt",
+   "parent": "Dirt",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Snow",
+   "parent": "Snow",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Dirt",
+   "parent": "Dirt",
+   "pieces": "1/1",
+   "mapping": {},
+   "strokes": []
+  }
+ ],
+ "failsFor": []
+}

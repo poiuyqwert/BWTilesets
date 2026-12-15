@@ -1,0 +1,159 @@
+[15:31:25] Field wrote optimized_layouts/Field.json 2x1 8/8 brushes
+[15:31:25] Shore 18x12 s2 round 0: works for 9/9 
+[15:31:25] Shore wrote optimized_layouts/Shore.json 18x12 9/9 brushes
+[15:31:25] all done
+[15:31:33] Field wrote optimized_layouts/Field.json 2x1 8/8 brushes
+[15:31:33] Shore 18x12 s2 round 0: works for 9/9 
+[15:31:33] Shore wrote optimized_layouts/Shore.json 18x12 9/9 brushes
+[15:31:33] all done
+[15:32:34] Speckle 8x6 complete 15/15 4 clicks
+[15:32:34] Speckle 6x6 incomplete 14/15 3 clicks
+[15:32:34] Speckle 6x4 incomplete 10/15 2 clicks
+[15:32:34] Speckle 4x4 incomplete 8/15 2 clicks
+[15:33:22] Speckle 8x6 complete 15/15 4 clicks
+[15:33:22] Speckle 6x6 incomplete 14/15 3 clicks
+[15:33:22] Speckle 6x4 incomplete 10/15 2 clicks
+[15:33:22] Speckle 4x4 incomplete 8/15 2 clicks
+[15:33:22] Speckle 8x5 complete 15/15 4 clicks
+[15:33:22] Speckle 8x4 incomplete 12/15 1 clicks
+[15:33:22] Speckle 6x5 incomplete 14/15 4 clicks
+[15:34:00] Speckle 8x6 complete 15/15 4 clicks
+[15:34:00] Speckle 6x6 incomplete 14/15 3 clicks
+[15:34:00] Speckle 6x4 incomplete 10/15 2 clicks
+[15:34:00] Speckle 4x4 incomplete 8/15 2 clicks
+[15:34:00] Speckle 8x5 complete 15/15 4 clicks
+[15:34:00] Speckle 8x4 incomplete 12/15 1 clicks
+[15:34:00] Speckle 6x5 incomplete 14/15 4 clicks
+[15:34:00] Speckle 8x3 incomplete 10/15 1 clicks
+[15:34:00] Speckle 8x5 s1 round 0: works for 23/23 
+[15:34:00] Speckle wrote optimized_layouts/Speckle.json 8x5 23/23 brushes
+[15:39:41] Patch 10x8 incomplete 24/25 10 clicks
+[15:39:41] Patch 8x8 incomplete 22/25 9 clicks
+[15:39:41] Patch 8x6 incomplete 19/25 5 clicks
+[15:39:41] Patch 6x6 incomplete 16/25 3 clicks
+[15:39:41] Patch nothing complete, growing to 12x10
+[15:44:41] Patch 10x8 incomplete 24/25 10 clicks
+[15:44:41] Patch 8x8 incomplete 22/25 9 clicks
+[15:44:41] Patch 8x6 incomplete 19/25 5 clicks
+[15:44:41] Patch 6x6 incomplete 16/25 3 clicks
+[15:44:41] Patch 12x10 complete 25/25 9 clicks
+[15:52:39] Patch 10x8 incomplete 24/25 10 clicks
+[15:52:39] Patch 8x8 incomplete 22/25 9 clicks
+[15:52:39] Patch 8x6 incomplete 19/25 5 clicks
+[15:52:39] Patch 6x6 incomplete 16/25 3 clicks
+[15:52:39] Patch 12x10 complete 25/25 9 clicks
+[15:52:39] Patch 10x10 complete 25/25 8 clicks
+[15:52:39] Patch 12x9 complete 25/25 9 clicks
+[15:52:39] Patch 12x8 complete 25/25 8 clicks
+[15:52:39] Patch 10x9 complete 25/25 9 clicks
+[15:56:50] Patch 10x8 incomplete 24/25 10 clicks
+[15:56:50] Patch 8x8 incomplete 22/25 9 clicks
+[15:56:50] Patch 8x6 incomplete 19/25 5 clicks
+[15:56:50] Patch 6x6 incomplete 16/25 3 clicks
+[15:56:50] Patch 12x10 complete 25/25 9 clicks
+[15:56:50] Patch 10x10 complete 25/25 8 clicks
+[15:56:50] Patch 12x9 complete 25/25 9 clicks
+[15:56:50] Patch 12x8 complete 25/25 8 clicks
+[15:56:50] Patch 10x9 complete 25/25 9 clicks
+[15:56:50] Patch 8x9 incomplete 22/25 6 clicks
+[15:56:50] Patch 10x7 incomplete 24/25 7 clicks
+[15:56:50] Patch 10x9 s2 round 0: works for 26/26 
+[15:56:50] Patch wrote optimized_layouts/Patch.json 10x9 26/26 brushes
+[16:26:28] Cliff 14x10 incomplete 35/37 9 clicks
+[16:26:28] Cliff 12x10 incomplete 35/37 10 clicks
+[16:26:28] Cliff 12x8 incomplete 34/37 11 clicks
+[16:26:28] Cliff 10x8 incomplete 29/37 10 clicks
+[16:26:28] Cliff nothing complete, growing to 16x12
+[16:46:47] Cliff 14x10 incomplete 35/37 9 clicks
+[16:46:47] Cliff 12x10 incomplete 35/37 10 clicks
+[16:46:47] Cliff 12x8 incomplete 34/37 11 clicks
+[16:46:47] Cliff 10x8 incomplete 29/37 10 clicks
+[16:46:47] Cliff 16x12 complete 37/37 10 clicks
+[17:22:50] Cliff 14x10 incomplete 35/37 9 clicks
+[17:22:50] Cliff 12x10 incomplete 35/37 10 clicks
+[17:22:50] Cliff 12x8 incomplete 34/37 11 clicks
+[17:22:50] Cliff 10x8 incomplete 29/37 10 clicks
+[17:22:50] Cliff 16x12 complete 37/37 10 clicks
+[17:22:50] Cliff 14x12 complete 37/37 10 clicks
+[17:22:50] Cliff 16x11 complete 37/37 10 clicks
+[17:22:50] Cliff 16x10 complete 37/37 10 clicks
+[17:22:50] Cliff 14x11 complete 37/37 9 clicks
+[17:41:32] Cliff 14x10 incomplete 35/37 9 clicks
+[17:41:32] Cliff 12x10 incomplete 35/37 10 clicks
+[17:41:32] Cliff 12x8 incomplete 34/37 11 clicks
+[17:41:32] Cliff 10x8 incomplete 29/37 10 clicks
+[17:41:32] Cliff 16x12 complete 37/37 10 clicks
+[17:41:32] Cliff 14x12 complete 37/37 10 clicks
+[17:41:32] Cliff 16x11 complete 37/37 10 clicks
+[17:41:32] Cliff 16x10 complete 37/37 10 clicks
+[17:41:32] Cliff 14x11 complete 37/37 9 clicks
+[17:41:32] Cliff 12x11 complete 37/37 11 clicks
+[17:41:32] Cliff 14x9 complete 37/37 9 clicks
+[17:59:50] Cliff 14x10 incomplete 35/37 9 clicks
+[17:59:50] Cliff 12x10 incomplete 35/37 10 clicks
+[17:59:50] Cliff 12x8 incomplete 34/37 11 clicks
+[17:59:50] Cliff 10x8 incomplete 29/37 10 clicks
+[17:59:50] Cliff 16x12 complete 37/37 10 clicks
+[17:59:50] Cliff 14x12 complete 37/37 10 clicks
+[17:59:50] Cliff 16x11 complete 37/37 10 clicks
+[17:59:50] Cliff 16x10 complete 37/37 10 clicks
+[17:59:50] Cliff 14x11 complete 37/37 9 clicks
+[17:59:50] Cliff 12x11 complete 37/37 11 clicks
+[17:59:50] Cliff 14x9 complete 37/37 9 clicks
+[17:59:50] Cliff 12x9 incomplete 34/37 8 clicks
+[17:59:50] Cliff 14x8 incomplete 34/37 10 clicks
+[17:59:50] Cliff 14x7 incomplete 31/37 7 clicks
+[17:59:50] Cliff 14x9 s1 round 0: works for 7/18 Badlands Structure 20/37, Space Platform Elevated Catwalk 20/37, Installation Roof 31/37, Jungle Temple 20/37, Jungle High Temple 20/37, Desert Compound 20/37, Desert High Compound 20/37, Ice Outpost 20/37, Ice High Outpost 20/37, Twilight Basilica 20/37, Twilight High Basilica 20/37
+[18:04:48] Cliff 14x9 s1 round 1: works for 18/18 
+[18:04:48] Cliff wrote optimized_layouts/Cliff.json 14x9 18/18 brushes
+[18:37:20] Pit 14x10 complete 37/37 11 clicks
+[18:37:20] Pit 12x10 incomplete 35/37 9 clicks
+[18:37:20] Pit 12x8 incomplete 30/37 6 clicks
+[18:37:20] Pit 10x8 incomplete 28/37 7 clicks
+[18:56:05] Pit 14x10 complete 37/37 11 clicks
+[18:56:05] Pit 12x10 incomplete 35/37 9 clicks
+[18:56:05] Pit 12x8 incomplete 30/37 6 clicks
+[18:56:05] Pit 10x8 incomplete 28/37 7 clicks
+[18:56:05] Pit 14x9 incomplete 36/37 11 clicks
+[18:56:05] Pit 14x8 incomplete 35/37 9 clicks
+[18:56:05] Pit 12x9 incomplete 35/37 10 clicks
+[18:56:05] Pit 14x10 s2 round 0: works for 1/1 
+[18:56:05] Pit wrote optimized_layouts/Pit.json 14x10 1/1 brushes
+[20:01:13] Raised Floor 18x12 complete 45/45 15 clicks
+[20:01:13] Raised Floor 16x12 incomplete 43/45 11 clicks
+[20:01:13] Raised Floor 16x10 incomplete 41/45 10 clicks
+[20:01:13] Raised Floor 14x10 incomplete 40/45 12 clicks
+[20:40:13] Raised Floor 18x12 complete 45/45 15 clicks
+[20:40:13] Raised Floor 16x12 incomplete 43/45 11 clicks
+[20:40:13] Raised Floor 16x10 incomplete 41/45 10 clicks
+[20:40:13] Raised Floor 14x10 incomplete 40/45 12 clicks
+[20:40:13] Raised Floor 18x11 complete 45/45 12 clicks
+[20:40:13] Raised Floor 18x10 incomplete 40/45 14 clicks
+[20:40:13] Raised Floor 16x11 incomplete 44/45 14 clicks
+[21:15:43] Raised Floor 18x12 complete 45/45 15 clicks
+[21:15:43] Raised Floor 16x12 incomplete 43/45 11 clicks
+[21:15:43] Raised Floor 16x10 incomplete 41/45 10 clicks
+[21:15:43] Raised Floor 14x10 incomplete 40/45 12 clicks
+[21:15:43] Raised Floor 18x11 complete 45/45 12 clicks
+[21:15:43] Raised Floor 18x10 incomplete 40/45 14 clicks
+[21:15:43] Raised Floor 16x11 incomplete 44/45 14 clicks
+[21:15:43] Raised Floor 18x9 incomplete 41/45 12 clicks
+[21:15:43] Raised Floor 18x11 s2 round 0: works for 1/1 
+[21:15:43] Raised Floor wrote optimized_layouts/Raised_Floor.json 18x11 1/1 brushes
+[21:15:43] all done
+[21:18:01] Field already has a layout, skipping
+[21:18:01] Patch already has a layout, skipping
+[21:18:01] Cliff already has a layout, skipping
+[21:18:01] Shore already has a layout, skipping
+[21:18:01] Speckle already has a layout, skipping
+[21:18:01] Pit already has a layout, skipping
+[21:18:01] Raised Floor already has a layout, skipping
+[21:18:01] all done
+[20:03:40] Field already has a layout, skipping
+[20:03:40] Patch already has a layout, skipping
+[20:03:40] Cliff already has a layout, skipping
+[20:03:40] Shore already has a layout, skipping
+[20:03:40] Speckle already has a layout, skipping
+[20:03:40] Pit already has a layout, skipping
+[20:03:40] Raised Floor already has a layout, skipping
+[20:03:40] all done

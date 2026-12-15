@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Possible changes to the Tileset FileFormat</title>
+<!-- Built by tools/build_site.py from plans/Tileset-FileFormat-Changes.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Possible changes to the Tileset FileFormat</div>
+<h1 id="possible-changes-to-the-tileset-fileformat">Possible changes to the Tileset FileFormat</h1>
+<p>This document collects what the ISOM research found about PyMS's tileset file format (<code>pyms/FileFormats/Tileset/</code>), and proposes changes to it. It expands <a href="../docs/ISOM.html#9a-fileformats-layer-no-ui">ISOM.md §9a</a> with everything learned since then: the audit of all vanilla tilesets, the JavaScript ISOM port behind the prototypes, the brush sample coverage experiments and the brush template layouts.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-where-the-format-is-today">1. Where the format is today</a></li><li><a href="#2-facts-the-format-has-to-respect">2. Facts the format has to respect</a></li><li><a href="#3-proposed-changes">3. Proposed changes</a></li><li><a href="#4-testing">4. Testing</a></li><li><a href="#5-open-questions">5. Open questions</a></li><li><a href="#6-suggested-order">6. Suggested order</a></li></ul></nav>
+<p>The UI side (PyTILE, or a new editor) is in <a href="PyTILE-Redesign.html">PyTILE-Redesign.md</a>. How ISOM works is explained in <a href="../docs/ISOM.html">ISOM.md</a> and <a href="../explainers/ISOM.html">ISOM.html</a>.</p>
+<p>Paths: <code>pyms/</code> is <code>PyMS/PyMS/</code>, <code>mc/</code> is <code>Chkdraft/src/mapping_core/</code>, and <code>BWTilesets/</code> is this repository.</p>
+<hr />
+<h2 id="1-where-the-format-is-today">1. Where the format is today</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Class</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CV5.py</code></td>
+<td><code>CV5</code>, <code>CV5Group</code></td>
+<td>26 words per CV5 group. Words 2–9 are stored in dual-purpose private fields (<code>_edge_left_or_overlay_id</code> … <code>_piece_down_or_unknown8</code>) and exposed twice: as <code>basic_edge_*</code> / <code>basic_piece_*</code> (the links and stack connectors) for terrain and as <code>doodad_*</code> for doodads. <code>CV5.MAX_ID = 4095</code>.</td>
+</tr>
+<tr>
+<td><code>VF4.py</code></td>
+<td><code>VF4</code>, <code>VF4Megatile</code></td>
+<td>The minitile flags of each megatile.</td>
+</tr>
+<tr>
+<td><code>VX4.py</code></td>
+<td><code>VX4</code>, <code>VX4Megatile</code>, <code>VX4Minitile</code></td>
+<td>Megatile → 16 minitile references, with the expanded (<code>.vx4ex</code>) form. Has a megatile hash lookup for de-duplication.</td>
+</tr>
+<tr>
+<td><code>VR4.py</code></td>
+<td><code>VR4</code></td>
+<td>Minitile images, with image hash lookups (plain and flipped).</td>
+</tr>
+<tr>
+<td><code>DDDataBIN.py</code></td>
+<td><code>DDDataBIN</code></td>
+<td>512 doodads × 256 placeability words, fixed 262,144 bytes.</td>
+</tr>
+<tr>
+<td><code>Tileset.py</code></td>
+<td><code>Tileset</code></td>
+<td>Bundles the five files plus the <code>.wpe</code> palette. Graphics import/export (BMP sheets) and group/megatile settings import/export (Serialize text).</td>
+</tr>
+<tr>
+<td><code>Serialize.py</code></td>
+<td><code>TileGroupDef</code>, <code>DoodadGroupDef</code>, <code>MegatileDef</code></td>
+<td>Text format. Terrain links and stack connectors are written as <code>edge</code> / <code>piece</code> with <code>left/up/right/down</code> sub-keys.</td>
+</tr>
+</tbody>
+</table></div>
+<p>What is missing or misleading, from the ISOM point of view:</p>
+<ul>
+<li><strong>No ISOM code at all.</strong> No terrain-type tables, no shape templates, no analysis, no painting, and no <code>CHKSectionISOM</code> in <code>pyms/FileFormats/CHK/Sections/</code>.</li>
+<li><strong>Misleading names.</strong> <code>edge</code> is really the <strong>links</strong>; <code>piece</code> is really the <strong>stack connectors</strong>, of which only up/down (stack top/stack bottom) are used. See <a href="../docs/ISOM.html#3-cv5-fields-as-isom-uses-them">ISOM.md §3</a>.</li>
+<li><strong>No tileset kind.</strong> Nothing records which of the 8 tileset kinds a file set is, but ISOM needs it to choose the hardcoded terrain-type table.</li>
+<li><strong>File-shaped model.</strong> The classes mirror the files one-to-one. Concepts users actually work with (a <em>tile pair</em>, a whole <em>doodad</em>, a <em>brush</em>, a <em>transition</em>) only exist implicitly.</li>
+<li><strong>A UI dependency in FileFormats.</strong> <code>Tileset.py</code> imports <code>PIL.ImageTk</code> for <code>megatile_to_photo</code> / <code>minitile_to_photo</code>. These are Tk helpers, not file-format code.</li>
+</ul>
+<hr />
+<h2 id="2-facts-the-format-has-to-respect">2. Facts the format has to respect</h2>
+<p>All of these were checked on the 8 vanilla tilesets and their <code>-nc</code> twins (14 CV5 files). Details are in <a href="../research/Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>.</p>
+<ul>
+<li><strong>Terrain works in tile pairs.</strong> ISOM reads only the left half (the even CV5 group); the right half (the odd CV5 group) covers the other map tile of the same rect and always uses the same slot number. Terrain type, links, stack connectors and null tile pattern are identical within every vanilla tile pair. <strong>Group flags can differ</strong> (Installation CV5 groups 240/241), so group flags must stay per half.</li>
+<li><strong>Group numbers are stable identifiers.</strong> Maps store <code>16 × CV5 group + slot</code>, and doodad ids. Nothing may renumber groups implicitly.</li>
+<li><strong>Terrain below 1024, doodads from 1024.</strong> True in every vanilla tileset. Chkdraft only reads the first 1024 groups for ISOM, while PyMS allows 4096.</li>
+<li><strong>Terrain type 0 means &quot;not part of ISOM&quot;, not &quot;unused&quot;.</strong> CV5 group 1 is the creep group in every tileset, and Badlands, Ashworld and Installation have 24, 54 and 32 direct tiles (terrain type 0 groups with real art).</li>
+<li><strong>Megatile 0, the null tile, is a real megatile.</strong> It is all black, and Space Platform's Space brush uses nothing else. A null tile in a slot also ends the common slots.</li>
+<li><strong>The terrain-type tables are not in the files.</strong> Brush names, ISOM values, LinkIds and the adjacency map are hardcoded per tileset kind in every map editor. Desert, Ice and Twilight share Jungle's numbering. A tileset only gets ISOM painting by being laid out like one of the 8 vanilla tileset kinds.</li>
+<li><strong>Links and terrain types must stay ≤ 63</strong> (6-bit link key fields), and soft link 48 should be avoided. Hard links are 49–56, so the correct threshold is <code>&gt; 48</code>, but Chkdraft's group-side link key uses <code>&gt;=48</code> (its rect-side link key correctly uses <code>&gt;48</code>), and ScmDraft's rect-side link key uses <code>&gt;=48</code>. A group with link 48 is unreachable in Chkdraft and treated as hard in ScmDraft. PyMS should use <code>&gt; 48</code> for both keys; soft links 38–47 are unused by vanilla and behave the same in every editor (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §4).</li>
+<li><strong>ScmDraft ignores CV5 link edits.</strong> ScmDraft hardcodes the isomLinks tables, which equal the tables built from the vanilla CV5s. A custom CV5 that changes links, terrain types or transition shapes still paints in Chkdraft, but not in ScmDraft. To work in both, the table built from the CV5 must equal the vanilla one (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §3).</li>
+<li><strong>The left stack word and right stack word (CV5 words 6 and 8) are always 0</strong>; stack top and stack bottom only use 0–3 in vanilla, and every shared link key is told apart by stack top.</li>
+<li><strong><code>-nc</code> twins share all CV5 settings</strong> with their regular file. Only megatile references, VX4/VR4 graphics and palette entries ~1–22 (the colour-cycling range) differ.</li>
+<li><strong>Every vanilla tile pair is a reachable pair.</strong> Random painting reached all of them, though some needed ~9,000 strokes, so no vanilla tile pair is dead data.</li>
+</ul>
+<hr />
+<h2 id="3-proposed-changes">3. Proposed changes</h2>
+<p>The changes are ordered so each step is useful on its own. Steps 1–3 are small and safe; 4–6 are the larger redesign.</p>
+<h3 id="31-name-the-cv5-fields-for-what-they-are">3.1 Name the CV5 fields for what they are</h3>
+<ul>
+<li>In <code>CV5Group</code>, replace the <code>basic_edge_*</code> / <code>basic_piece_*</code> properties with names that say what they mean, for example <code>link_left/top/right/bottom</code> and <code>stack_top</code> / <code>stack_bottom</code>, plus raw access to the unused <code>stack_left</code> / <code>stack_right</code>. Replace rather than alias (no parallel names).</li>
+<li>Keep the doodad properties (<code>doodad_overlay_id</code>, <code>doodad_width</code> …) as they are.</li>
+<li><code>Serialize</code>: export as <code>links</code> / <code>stack</code>, but still accept <code>edge</code> / <code>piece</code> on import so existing settings files keep working. Settle on <code>top/bottom</code> or <code>up/down</code> and use it everywhere.</li>
+<li>Add <code>ISOMLink</code> (0, soft 1–48, hard BL/TR/BR/TL/FR/FL/LH/RH = 49–56) and <code>ISOMLinkId</code> (255–258) enums, so code and UI can show names instead of numbers.</li>
+</ul>
+<h3 id="32-record-the-tileset-kind">3.2 Record the tileset kind</h3>
+<ul>
+<li>Add a <code>TilesetKind</code> (Badlands, Space Platform, Installation, Ashworld, Jungle, Desert, Ice, Twilight).</li>
+<li>Infer it from the CV5 file name (<code>badlands</code>, <code>platform</code>, <code>install</code>, <code>ashworld</code>, <code>jungle</code>, <code>desert</code>, <code>ice</code>, <code>twilight</code>, with or without <code>-nc</code>), and let callers override it. The file format has nowhere to store it, so a UI would persist the override in its own config.</li>
+</ul>
+<h3 id="33-add-an-isom-module-pymsfileformatstilesetisompy">3.3 Add an ISOM module (<code>pyms/FileFormats/Tileset/ISOM.py</code>)</h3>
+<p>A read-only analysis of a CV5 for a given tileset kind. No UI imports. It holds:</p>
+<ul>
+<li><strong>The 8 terrain-type tables</strong> (<code>TerrainTypeInfo</code> per terrain type: ISOM value, brush sort order, LinkId, name) and the 8 compressed adjacency maps, copied from <code>mc/sc.h:3357-3840</code>. Written out per tileset, not generated. <code>BWTilesets/data/tables.json</code> holds the same tables in machine-readable form.</li>
+<li><strong>The 14 shape templates</strong> (<code>mc/sc.h:3161-3285</code>).</li>
+<li><strong><code>ISOMTables</code></strong>, built from a <code>CV5</code> + tileset kind, porting <code>loadIsom</code> / <code>generateIsomLinks</code> and the post-passes. It exposes:
+<ul>
+<li>the isomLinks rows and the link key → groups lookup;</li>
+<li>for each transition: the group in every shape quadrant, which JutIn shapes have borrowed quadrants, and the inferred outer and inner brush;</li>
+<li>the <strong>brush tree</strong> the prototypes use (root brush = the brush with the most transitions, BFS by brush sort order, each brush's parent brush and parent transition);</li>
+<li>for each brush, its <strong>tile pair list</strong>: its own tile pair plus every tile pair of its parent transition, split into <em>shape pairs</em> (fill a shape quadrant) and <em>stack pairs</em> (only reachable by continuing a stack);</li>
+<li>a list of <strong>issues</strong> instead of exceptions (the checks in <a href="../docs/ISOM.html#9d-validation-report">ISOM.md §9d</a>).</li>
+</ul>
+</li>
+<li><code>BWTilesets/src/core.js</code> is a complete, tested JavaScript port of the same logic (<code>buildTables</code> = <code>generateIsomLinks</code> + post-passes; <code>IsomMap.place</code> = painting + propagation; tile conversion with stack walking). It is the quickest reference for a Python port, function by function.</li>
+</ul>
+<h3 id="34-add-painting-and-the-chk-isom-section">3.4 Add painting and the CHK <code>ISOM</code> section</h3>
+<ul>
+<li>Port painting (<code>placeIsomTerrain</code>), propagation (<code>findBestMatchIsomValue</code> and friends) and tile conversion to the TILE section (<code>updateTileFromIsom</code>), with a seedable RNG for the common/rare slot choice. <code>core.js</code>'s <code>IsomMap</code> is the reference.</li>
+<li>Add <code>CHKSectionISOM</code> (the rect grid, <a href="../docs/ISOM.html#2-the-chk-isom-section">ISOM.md §2</a>) so map tools can read, write and later validate ISOM.</li>
+<li>This is what makes a live preview possible in an editor, and the brush template layouts (§3.7) testable in Python.</li>
+</ul>
+<h3 id="35-a-model-layer-on-top-of-the-file-layer">3.5 A model layer on top of the file layer</h3>
+<p>Keep two layers:</p>
+<ul>
+<li><strong>File layer:</strong> today's <code>CV5</code>, <code>VF4</code>, <code>VX4</code>, <code>VR4</code>, <code>DDDataBIN</code> and palette classes, unchanged in spirit and lossless.</li>
+<li><strong>Model layer:</strong> <code>Tileset</code> builds logical objects on load and writes them back on save:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TilePair</code></td>
+<td>Left half's CV5 group index, terrain type, links, stack connectors, group flags <em>per half</em>, 16 slots of (left, right) megatiles. Group flags or settings that differ between halves are kept and reported, not merged.</td>
+</tr>
+<tr>
+<td><code>Doodad</code></td>
+<td>Doodad id, width × height, the <code>height</code> consecutive groups, one per map row of the doodad, overlay (sprite/unit, flipped), string id, and its placeability from <code>dddata.bin</code>.</td>
+</tr>
+<tr>
+<td><code>DirectTile</code></td>
+<td>Terrain type 0 tile pairs: the creep group and direct tiles. Edited like tile pairs, without links or stack connectors.</td>
+</tr>
+<tr>
+<td>Art</td>
+<td>Megatiles (VX4 + VF4 minitile flags), minitiles (VR4), palette, with where-used indexes.</td>
+</tr>
+<tr>
+<td>Allocation</td>
+<td>Free group ranges, so a new tile pair or doodad can find room without renumbering anything.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules for the model layer:</p>
+<ul>
+<li><strong>Lossless round trips.</strong> Custom tilesets will have tile pairs whose halves differ, groups that are half doodad and half terrain, and junk in unused groups. The model must carry all of it.</li>
+<li><strong>Stable indices.</strong> No automatic renumbering. A &quot;compact&quot; operation may exist, as an explicit command that warns it breaks existing maps.</li>
+<li>Follow the existing conventions: instance <code>load()</code> / <code>new()</code> raising <code>PyMSError</code>, one explicit class per kind (no generic &quot;group kind&quot; enum), and no UIKit imports.</li>
+</ul>
+<h3 id="36-whole-tileset-package-importexport">3.6 Whole-tileset package import/export</h3>
+<p>A folder (or zip) that represents a complete tileset, so users can build new tilesets instead of patching existing ones:</p>
+<ul>
+<li><strong><code>tileset.txt</code></strong> in the existing Serialize style: the tileset kind, brushes, transitions, tile pairs (settings plus slot references), doodads, direct tiles and the minitile flags of each megatile.</li>
+<li><strong>Images:</strong> one sheet per brush and per transition laid out by tile pair and slot, one PNG per doodad, the palette, and the minitile flag layers (walkable, height, …) as masks or text grids. A file of <code>-nc</code> twin art differences per tile pair.</li>
+<li><strong>Import:</strong> quantise to the palette, de-duplicate minitiles (including flipped) and megatiles with the existing hash lookups, allocate groups, then run the ISOM checks.</li>
+<li><strong>Guarantee:</strong> export → import → save reproduces the original files byte for byte. This is the test that keeps the package honest.</li>
+<li><strong>Limit:</strong> a new tileset only gets ISOM painting if it is laid out like one of the 8 vanilla tileset kinds, so the package records which one, and &quot;new tileset&quot; starts from a vanilla tileset kind.</li>
+<li>SC:R HD tileset graphics live in separate files and are out of scope.</li>
+</ul>
+<p>The PyMOD tileset plan (<a href="Tileset-PyMOD-Plan.html">Tileset-PyMOD-Plan.md</a>) designs a source-folder build for tilesets without changing FileFormats, and lists the limitations it hit. A package format like this one would remove most of them, so the two should be designed together.</p>
+<h3 id="37-brush-sample-layouts-as-data">3.7 Brush sample layouts as data</h3>
+<p>The optimizer in <code>BWTilesets/tools/</code> found, for every brush in every vanilla tileset, a small list of diamond clicks that produces <strong>every tile pair</strong> of that brush's parent transition. Brushes are grouped into 7 brush templates, each sharing one layout (<a href="../research/Brush-Sample-Layouts.html">Brush-Sample-Layouts.md</a>, <a href="../research/batches.html">batches.md</a>), and each layout is written in <strong>role tokens</strong> rather than specific brushes:</p>
+<ul>
+<li><code>B</code> = the brush, <code>P</code> = its parent brush (the base brush the map starts as),</li>
+<li><code>nP:in:37</code> = a neighbour of P that is the inner brush of their transition and has 37 tile pairs (High Dirt for Twilight Water), <code>nB:…</code> likewise for neighbours of B.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Brush template</th>
+<th>Map (map tiles)</th>
+<th>Clicks</th>
+<th>Brushes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>2 × 1</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Speckle</td>
+<td>8 × 5</td>
+<td>4</td>
+<td>23</td>
+</tr>
+<tr>
+<td>Patch</td>
+<td>10 × 9</td>
+<td>9</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Plateau</td>
+<td>14 × 9</td>
+<td>11</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Pit</td>
+<td>14 × 10</td>
+<td>11</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Raised Floor</td>
+<td>18 × 11</td>
+<td>12</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Basin</td>
+<td>18 × 12</td>
+<td>15</td>
+<td>9</td>
+</tr>
+</tbody>
+</table></div>
+<p>The layouts are in <code>BWTilesets/data/optimizer/layouts/*.json</code>, each with the role token → brush mapping that works for every listed brush. For the format, they are useful in two ways:</p>
+<ul>
+<li><strong>Test fixtures.</strong> Painting each layout with the Python port must produce every tile pair of every listed brush, the same as the JavaScript port. That exercises tables, shapes, stack walking and propagation on all 87 brushes in a few hundred map tiles.</li>
+<li><strong>Shipped data for editors.</strong> An editor can show &quot;this brush and all its tile pairs&quot; by replaying a layout, resolving the role tokens with the brush tree from <code>ISOMTables</code>. Resolution rule used by the optimizer (<code>BWTilesets/tools/roles.js</code>): exact role token first, then the same relation, inner or outer, with the closest tile pair count. Bottomless Pit, for example, falls back from <code>nP:in:37</code> to Floor (<code>nP:in:45</code>).</li>
+</ul>
+<hr />
+<h2 id="4-testing">4. Testing</h2>
+<ul>
+<li><strong>Round trips:</strong> load and save every vanilla CV5, VF4, VX4/VX4EX, VR4, <code>dddata.bin</code> and WPE in the folder of tileset files extracted from the game MPQs (<code>TILESET_DIR</code>) and compare bytes. Once the model layer exists, do the same through it.</li>
+<li><strong>ISOM analysis:</strong> <code>ISOMTables</code> reports no issues on any vanilla tileset, finds every outer/inner brush, and matches isomLinks row counts and shape quadrant → group assignments dumped from <code>core.js</code>. Its isomLinks rows, ISOM values and adjacency map also equal ScmDraft's hardcoded tables in <code>CIsoTables.h</code> from ScmDraft 2's ISOM sources (<code>ScmDraft2-Isom/</code>, a local snapshot that is not part of this repository). Validation can reuse the same comparison to warn when a custom CV5 would not paint in ScmDraft.</li>
+<li><strong>Painting:</strong> with a fixed seed, painted maps match <code>core.js</code> output map tile for map tile.</li>
+<li><strong>Coverage:</strong> every brush template layout produces all tile pairs for every brush in its <code>worksFor</code> list (§3.7).</li>
+<li><strong>Package:</strong> export → import → save is byte-identical for all 14 vanilla tilesets.</li>
+</ul>
+<h2 id="5-open-questions">5. Open questions</h2>
+<ul>
+<li><strong>Editable terrain-type tables.</strong> Mods with new terrain types would need their own tables. Map editors hardcode them, so a sidecar table only helps editors that read it. Suggestion: hardcode the vanilla tables first, but have <code>ISOMTables</code> take a table object so custom tables can be added later.</li>
+<li><strong>Group cap.</strong> Keep allowing 4096 groups, but warn when terrain sits at or above 1024, since Chkdraft (and probably StarEdit) ignore it for ISOM.</li>
+<li><strong>StarEdit parity.</strong> Everything here follows Chkdraft. Whether Chkdraft's output is byte-identical to StarEdit's was not verified. ScmDraft parity is mostly settled (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a>): Chkdraft's ISOM code is a port of ScmDraft's, and the isomLinks tables are identical. The differences are bug fixes and unusual cases.</li>
+<li><strong>Where the Tk image helpers go.</strong> Moving <code>megatile_to_photo</code> / <code>minitile_to_photo</code> out of <code>Tileset.py</code> into PyTILE or a UI utility module would make FileFormats free of Tk.</li>
+</ul>
+<h2 id="6-suggested-order">6. Suggested order</h2>
+<ol>
+<li>CV5 property names, enums and Serialize compatibility (§3.1), and the tileset kind (§3.2).</li>
+<li><code>ISOM.py</code> with terrain-type tables, shape templates, analysis and issues (§3.3), with tests against <code>core.js</code> dumps.</li>
+<li>Painting and <code>CHKSectionISOM</code> (§3.4), with the layout coverage tests (§3.7).</li>
+<li>The model layer (§3.5) with round-trip tests.</li>
+<li>Package import/export (§3.6).</li>
+</ol>
+
+<footer>Built from <code>plans/Tileset-FileFormat-Changes.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

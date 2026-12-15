@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal brush sample layouts</title>
+<!-- Built by tools/build_site.py from research/Brush-Sample-Layouts.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Minimal brush sample layouts</div>
+<h1 id="minimal-brush-sample-layouts">Minimal brush sample layouts</h1>
+<p>A <strong>brush sample</strong> is a small map that shows every tile pair a brush can produce where it meets its base brush. This document records how the smallest known brush samples were found for every brush of every vanilla tileset: the brush templates, the role-token layout format, the optimizer, the results and how to rerun it.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-definitions">1. Definitions</a></li><li><a href="#2-how-the-brush-samples-got-smaller">2. How the brush samples got smaller</a></li><li><a href="#3-brush-templates">3. Brush templates</a></li><li><a href="#4-role-tokens">4. Role tokens</a></li><li><a href="#5-the-optimizer">5. The optimizer</a></li><li><a href="#6-results">6. Results</a></li><li><a href="#7-file-formats">7. File formats</a></li><li><a href="#8-rerunning-and-extending">8. Rerunning and extending</a></li></ul></nav>
+<p>Related: <a href="ISOM-Reachability.html">ISOM-Reachability.md</a> explains <em>why</em> some tile pairs are hard to produce. <a href="../plans/PyTILE-Redesign.html#43-brush-samples-use-the-brush-template-layouts">PyTILE-Redesign.md §4.3</a> and <a href="../plans/Tileset-FileFormat-Changes.html#37-brush-sample-layouts-as-data">Tileset-FileFormat-Changes.md §3.7</a> describe how editors and tests could use the layouts.</p>
+<p>Paths are relative to the repository root.</p>
+<hr />
+<h2 id="1-definitions">1. Definitions</h2>
+<ul>
+<li><strong>Brush tree.</strong> Every page and script uses the same brush tree. The root brush is the brush with the most transitions (Dirt in Twilight, Platform in Space Platform). The brush tree is built breadth-first, visiting neighbours in brush sort order. Each brush other than the root brush has a <strong>parent brush</strong> P and a <strong>parent transition</strong> (the transition between it and P).</li>
+<li><strong>Base brush.</strong> A brush sample starts as a map filled with P, its base brush, and the brush B is painted on top. The root brush's brush sample is all base brush.</li>
+<li><strong>Tile pairs of a brush.</strong> B's own tile pair, plus every tile pair whose left half's terrain type is B's parent transition. They split into:
+<ul>
+<li><strong>shape pairs</strong>, which fill at least one shape quadrant of the transition's 14 shapes;</li>
+<li><strong>stack pairs</strong>, which fill no shape quadrant and only appear by continuing a stack from the stack row above (stack top ≠ 0).</li>
+</ul>
+</li>
+<li>A transition's tile pairs are counted only in the brush sample of its child brush. The root brush's other transitions appear in their own child brushes' brush samples, so each tile pair is shown exactly once.</li>
+</ul>
+<h2 id="2-how-the-brush-samples-got-smaller">2. How the brush samples got smaller</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Twilight Water brush sample</th>
+<th>Map tiles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generated brush sample in the navigator: greedy set cover over random candidate brush samples, a hunt phase for unshown tile pairs, then packing</td>
+<td>68 × 50</td>
+<td>3,400</td>
+</tr>
+<tr>
+<td>Hand-painted in <a href="../prototypes/IsomSamplePainter.html">IsomSamplePainter.html</a> (<code>data/maps/isom-Twilight-Water-70x24.json</code>). The shore's diagonal tile pairs appeared 11–22 times each, under-cliff tile pairs once each, and 226 of 352 placements were outside the map, left over from cropping.</td>
+<td>70 × 24</td>
+<td>1,680</td>
+</tr>
+<tr>
+<td>Single-brush simulated annealing, first good result (<code>data/maps/…-20x14-optimized.json</code>)</td>
+<td>20 × 14</td>
+<td>280</td>
+</tr>
+<tr>
+<td>Same, second seed (<code>data/maps/…-18x12-optimized.json</code>), later the Basin brush template's layout</td>
+<td>18 × 12</td>
+<td>216</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across all tilesets the generated brush samples ranged from about 14 × 17 map tiles for brushes with simple parent transitions to 76 × 51 for Basin brush template brushes, with their under-cliff tile pairs.</p>
+<h2 id="3-brush-templates">3. Brush templates</h2>
+<p>Brushes with the same kind of parent transition should be able to share one layout, so the optimizer only has to solve one representative per brush template. The brush template key (<code>tools/batches.js</code>) is:</p>
+<ul>
+<li>whether B is the <strong>outer brush</strong> (lower, e.g. water) or the <strong>inner brush</strong> (raised or inset) of its parent transition, and</li>
+<li>the number of <strong>shape pairs</strong> and <strong>stack pairs</strong> of that transition.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Brush template</th>
+<th>Key</th>
+<th>Tile pairs</th>
+<th>Brushes</th>
+<th>Representative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>root</td>
+<td>1</td>
+<td>8</td>
+<td>Twilight Dirt</td>
+</tr>
+<tr>
+<td>Speckle</td>
+<td>inner, 12 shape pairs + 2 stack pairs</td>
+<td>15</td>
+<td>23</td>
+<td>Twilight Crevices</td>
+</tr>
+<tr>
+<td>Patch</td>
+<td>inner, 16 + 8</td>
+<td>25</td>
+<td>26</td>
+<td>Twilight Mud</td>
+</tr>
+<tr>
+<td>Plateau</td>
+<td>inner, 20 + 16</td>
+<td>37</td>
+<td>18</td>
+<td>Twilight High Dirt</td>
+</tr>
+<tr>
+<td>Pit</td>
+<td>outer, 20 + 16</td>
+<td>37</td>
+<td>1 (Space Platform Rusty Pit)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Raised Floor</td>
+<td>inner, 20 + 24</td>
+<td>45</td>
+<td>1 (Installation Floor)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Basin</td>
+<td>outer, 20 + 24</td>
+<td>45</td>
+<td>9</td>
+<td>Twilight Water</td>
+</tr>
+</tbody>
+</table></div>
+<p>Full member lists are in <a href="batches.html">batches.md</a> and <code>data/generated/batches.json</code>. The key is a heuristic. Verification against every member (§5) is what decides whether a brush template really shares a layout, and the Plateau brush template needed a second optimizer round to make it so.</p>
+<h2 id="4-role-tokens">4. Role tokens</h2>
+<p>A layout is a list of single-diamond clicks <code>[x, y, token]</code> painted in order on a W × H map that starts filled with P. Role tokens name roles, not specific brushes, so one layout can run in any tileset:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Role token</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>B</code></td>
+<td>the brush</td>
+</tr>
+<tr>
+<td><code>P</code></td>
+<td>its parent brush, the base brush</td>
+</tr>
+<tr>
+<td><code>nP:in:&lt;n&gt;</code>, <code>nP:out:&lt;n&gt;</code></td>
+<td>a brush next to P (not B) that is the inner or outer brush of its transition with P, and has <code>n</code> tile pairs</td>
+</tr>
+<tr>
+<td><code>nB:in:&lt;n&gt;</code>, <code>nB:out:&lt;n&gt;</code></td>
+<td>the same for brushes next to B (not P)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Resolving a role token for a given tileset and brush (<code>tools/roles.js</code>): use an exact match if there is one. Otherwise use the same relation, inner or outer, with the closest tile pair count. When several brushes match, try them in sort order; verification tries up to 64 combinations and keeps the best. For example, Twilight Water's <code>nP:in:37</code> is High Dirt. Installation has no neighbour of Substructure that is an inner brush with 37 tile pairs, so Bottomless Pit falls back to Floor (<code>nP:in:45</code>).</p>
+<h2 id="5-the-optimizer">5. The optimizer</h2>
+<p><strong>Search</strong> (<code>tools/batch_opt.js</code>): simulated annealing over the ordered click list, on a fixed map size.</p>
+<ul>
+<li><strong>Moves:</strong> add a click (30%), delete one (20%), move one by one diamond step (25%), change a click's role token (15%), swap two clicks (10%).</li>
+<li><strong>Palette:</strong> B weighted ×3, P, and every neighbour role token of the representative.</li>
+<li><strong>Score:</strong> tile pairs shown summed over all targets × 100, minus the number of clicks. Coverage dominates, and ties go to fewer clicks.</li>
+<li><strong>Temperature:</strong> 60 × 0.002^(iteration / iterations).</li>
+</ul>
+<p><strong>Resumable state.</strong> Each job is one brush template, map size and seed, saved to <code>data/optimizer/progress/&lt;batch&gt;/&lt;W&gt;x&lt;H&gt;_s&lt;seed&gt;.json</code> every 250 iterations and on SIGINT/SIGTERM. The file holds the iteration, RNG state, current and best layout, targets, per-target coverage and elapsed time. Running the same command again resumes; a larger iteration count extends a finished job; extra <code>tileset/brush</code> arguments add targets.</p>
+<p><strong>Orchestration</strong> (<code>tools/run_batches.js</code>), per brush template without a layout file:</p>
+<ol>
+<li><strong>Size search.</strong> Run the starting sizes with seeds 1 and 2, six jobs at a time. From the smallest complete size, try (W−2, H), (W, H−1), (W, H−2) and (W−2, H−1). Repeat until no smaller size completes. If nothing completes, grow by 2 × 2.</li>
+<li><strong>Verify</strong> the smallest complete layout against every member brush of the brush template, using role resolution.</li>
+<li><strong>Resume with failures.</strong> If some members fall short, add them as targets to the same job and extend it by another full run of iterations, up to 4 rounds. Then try the next complete size.</li>
+<li><strong>Write</strong> <code>data/optimizer/layouts/&lt;batch&gt;.json</code>. If no size works for every member, write the best partial layout with a <code>failsFor</code> list.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Brush template</th>
+<th>Iterations per job</th>
+<th>Starting sizes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speckle</td>
+<td>8,000</td>
+<td>8×6, 6×6, 6×4, 4×4</td>
+</tr>
+<tr>
+<td>Patch</td>
+<td>15,000</td>
+<td>10×8, 8×8, 8×6, 6×6</td>
+</tr>
+<tr>
+<td>Plateau, Pit</td>
+<td>30,000</td>
+<td>14×10, 12×10, 12×8, 10×8</td>
+</tr>
+<tr>
+<td>Raised Floor</td>
+<td>40,000</td>
+<td>18×12, 16×12, 16×10, 14×10</td>
+</tr>
+<tr>
+<td>Basin</td>
+<td>—</td>
+<td>seeded with the single-brush 18 × 12 result, verified only</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-results">6. Results</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Brush template</th>
+<th>Layout</th>
+<th>Map tiles</th>
+<th>Clicks</th>
+<th>Role tokens used</th>
+<th>Best smaller attempts</th>
+<th>Works for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>2 × 1</td>
+<td>2</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>8 / 8</td>
+</tr>
+<tr>
+<td>Speckle</td>
+<td>8 × 5</td>
+<td>40</td>
+<td>4</td>
+<td>B, P</td>
+<td>6 × 5: 14/15, 8 × 4: 12/15</td>
+<td>23 / 23</td>
+</tr>
+<tr>
+<td>Patch</td>
+<td>10 × 9</td>
+<td>90</td>
+<td>9</td>
+<td>B, P</td>
+<td>10 × 8: 24/25, 10 × 7: 24/25, 8 × 9: 23/25</td>
+<td>26 / 26</td>
+</tr>
+<tr>
+<td>Plateau</td>
+<td>14 × 9</td>
+<td>126</td>
+<td>11</td>
+<td>B, P, <code>nP:in:25</code>, <code>nP:out:45</code></td>
+<td>12 × 10: 35/37, 12 × 9: 35/37, 14 × 8: 34/37</td>
+<td>18 / 18</td>
+</tr>
+<tr>
+<td>Pit</td>
+<td>14 × 10</td>
+<td>140</td>
+<td>11</td>
+<td>B, P, <code>nP:in:25</code>, <code>nP:out:45</code></td>
+<td>12 × 10: 36/37, 14 × 9: 36/37</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>Raised Floor</td>
+<td>18 × 11</td>
+<td>198</td>
+<td>12</td>
+<td>B, P, <code>nB:in:37</code>, <code>nP:out:45</code></td>
+<td>16 × 11: 44/45, 16 × 12: 43/45</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>Basin</td>
+<td>18 × 12</td>
+<td>216</td>
+<td>15</td>
+<td>B, P, <code>nP:in:37</code></td>
+<td>16 × 12: 43/45, 16 × 10: 42/45 (single-brush runs)</td>
+<td>9 / 9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Observations:</p>
+<ul>
+<li><strong>The Speckle and Patch brush templates need no third brush.</strong> Their layouts paint only B and P, so they transfer to every tileset unchanged.</li>
+<li><strong>The Plateau brush template needed the resume step.</strong> The first 14 × 9 layout covered the High Dirt–style cliff transitions, but only 20/37 for the building cliff transitions (Temple, Compound, Outpost, Basilica, Structure, Elevated Catwalk and their High versions) and 31/37 for Installation Roof. Adding those 11 brushes as targets and running 30,000 more iterations (about 5 minutes) gave a single 14 × 9 layout covering all 18.</li>
+<li><strong>Seeds matter at the smallest sizes.</strong> The Pit brush template's 14 × 10 and the Raised Floor brush template's 18 × 11 were each found by only one of two seeds; the Plateau brush template completed at 12 × 11 with one seed and not the other. More seeds could shrink these by a map row or two.</li>
+<li><strong>Run times</strong> on a loaded laptop, six jobs in parallel: Speckle brush template 30–50 s per job, Patch brush template 2–5 min, Plateau and Pit brush templates 15–20 min, Raised Floor brush template 30–40 min. The whole run took about 6 hours.</li>
+<li><strong>Which neighbours the layouts use:</strong> the Basin brush template needs a cliff transition next to the base brush (High Dirt), for the under-cliff tile pairs (<a href="ISOM-Reachability.html#3-tile-pairs-that-need-a-third-brush">ISOM-Reachability.md §3</a>). The Plateau and Pit brush templates paint a small inner-brush neighbour of the base brush (e.g. Mud) and an outer-brush neighbour with 45 tile pairs (e.g. Water). The Raised Floor brush template paints its own child brush Roof, and Bottomless Pit.</li>
+</ul>
+<h2 id="7-file-formats">7. File formats</h2>
+<p><strong><code>data/optimizer/layouts/&lt;batch&gt;.json</code></strong> (<code>format: &quot;isom-optimized-layout&quot;</code>, version 1; the files keep the older names, so the Root, Plateau and Basin brush templates' layouts are <code>Field.json</code>, <code>Cliff.json</code> and <code>Shore.json</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>JSON key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>batch</code>, <code>key</code>, <code>pieces</code></td>
+<td>Brush template name, brush template key, tile pairs per brush</td>
+</tr>
+<tr>
+<td><code>w</code>, <code>h</code>, <code>tiles</code></td>
+<td>Map size in map tiles</td>
+</tr>
+<tr>
+<td><code>clicks</code></td>
+<td><code>[x, y, token]</code> diamond clicks, in painting order</td>
+</tr>
+<tr>
+<td><code>roles</code></td>
+<td>Plain-language meaning of each role token used</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>The progress file the layout came from</td>
+</tr>
+<tr>
+<td><code>worksFor</code>, <code>failsFor</code></td>
+<td>One entry per tested brush: <code>tileset</code>, <code>label</code>, <code>brush</code>, <code>parent</code>, <code>pieces</code> (e.g. <code>&quot;37/37&quot;</code>), <code>mapping</code> (role token → brush name), and <code>strokes</code> (the clicks resolved to that tileset's brushes, one click per stroke)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>IsomSamplePainter.html</code> imports these files directly. If the layout lists the open brush it loads at once; otherwise it shows a picker of the listed brushes.</p>
+<p><strong>Painter map files</strong> (<code>format: &quot;isom-sample-painter&quot;</code>): <code>tileset</code>, <code>brush</code>, <code>w</code>, <code>h</code> and <code>strokes</code> (a list of strokes, each a list of <code>[x, y, brushId]</code>), plus informational keys (<code>brushName</code>, <code>field</code> (the base brush), <code>transition</code>, <code>pieces</code>).</p>
+<h2 id="8-rerunning-and-extending">8. Rerunning and extending</h2>
+<pre><code class="language-bash">cd tools
+node batches.js                       # recompute brush templates
+node run_batches.js                   # every brush template without a layout file
+node run_batches.js Pit &quot;Raised Floor&quot;
+node batch_opt.js Pit 12 10 3 30000   # a single extra job (seed 3)
+</code></pre>
+<ul>
+<li>To redo a brush template, delete its <code>data/optimizer/layouts/</code> file. Existing progress files are resumed rather than restarted, so for a fresh search use new seeds or remove that brush template's progress folder.</li>
+<li>Ideas not tried yet: more seeds at the smallest failing sizes; non-rectangular cost (count only painted map tiles); allowing brush sizes larger than 1 as moves; a portable layout for custom tilesets that reuse a vanilla layout.</li>
+</ul>
+
+<footer>Built from <code>research/Brush-Sample-Layouts.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

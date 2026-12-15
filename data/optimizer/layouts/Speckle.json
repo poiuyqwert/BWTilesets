@@ -1,0 +1,387 @@
+{
+ "format": "isom-optimized-layout",
+ "version": 1,
+ "batch": "Speckle",
+ "key": "inner:12:2",
+ "pieces": 15,
+ "w": 8,
+ "h": 5,
+ "tiles": 40,
+ "clicks": [[2,2,"B"],[3,1,"B"],[3,3,"P"],[2,4,"B"]],
+ "roles": {
+  "B": "the brush",
+  "P": "its parent brush (the field the map starts as)"
+ },
+ "source": "data/optimizer/progress/Speckle/8x5_s1.json",
+ "worksFor": [
+  {
+   "tileset": "badlands",
+   "label": "Badlands",
+   "brush": "Rocky Ground",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Rocky Ground",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,15]],
+    [[3,1,15]],
+    [[3,3,2]],
+    [[2,4,15]]
+   ]
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "Shale",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Shale",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,6]],
+    [[3,1,6]],
+    [[3,3,2]],
+    [[2,4,6]]
+   ]
+  },
+  {
+   "tileset": "ashworld",
+   "label": "Ashworld",
+   "brush": "High Shale",
+   "parent": "High Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Shale",
+    "P": "High Dirt"
+   },
+   "strokes": [[[2,2,7]],
+    [[3,1,7]],
+    [[3,3,4]],
+    [[2,4,7]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Rocky Ground",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Rocky Ground",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,15]],
+    [[3,1,15]],
+    [[3,3,2]],
+    [[2,4,15]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Ruins",
+   "parent": "Jungle",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Ruins",
+    "P": "Jungle"
+   },
+   "strokes": [[[2,2,11]],
+    [[3,1,11]],
+    [[3,3,8]],
+    [[2,4,11]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "Raised Jungle",
+   "parent": "Jungle",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Raised Jungle",
+    "P": "Jungle"
+   },
+   "strokes": [[[2,2,9]],
+    [[3,1,9]],
+    [[3,3,8]],
+    [[2,4,9]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "High Ruins",
+   "parent": "High Jungle",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Ruins",
+    "P": "High Jungle"
+   },
+   "strokes": [[[2,2,12]],
+    [[3,1,12]],
+    [[3,3,10]],
+    [[2,4,12]]
+   ]
+  },
+  {
+   "tileset": "jungle",
+   "label": "Jungle",
+   "brush": "High Raised Jungle",
+   "parent": "High Jungle",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Raised Jungle",
+    "P": "High Jungle"
+   },
+   "strokes": [[[2,2,13]],
+    [[3,1,13]],
+    [[3,3,10]],
+    [[2,4,13]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Rocky Ground",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Rocky Ground",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,15]],
+    [[3,1,15]],
+    [[3,3,2]],
+    [[2,4,15]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Crags",
+   "parent": "Sand Dunes",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Crags",
+    "P": "Sand Dunes"
+   },
+   "strokes": [[[2,2,11]],
+    [[3,1,11]],
+    [[3,3,8]],
+    [[2,4,11]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "Sandy Sunken Pit",
+   "parent": "Sand Dunes",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Sandy Sunken Pit",
+    "P": "Sand Dunes"
+   },
+   "strokes": [[[2,2,9]],
+    [[3,1,9]],
+    [[3,3,8]],
+    [[2,4,9]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "High Crags",
+   "parent": "High Sand Dunes",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Crags",
+    "P": "High Sand Dunes"
+   },
+   "strokes": [[[2,2,12]],
+    [[3,1,12]],
+    [[3,3,10]],
+    [[2,4,12]]
+   ]
+  },
+  {
+   "tileset": "Desert",
+   "label": "Desert",
+   "brush": "High Sandy Sunken Pit",
+   "parent": "High Sand Dunes",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Sandy Sunken Pit",
+    "P": "High Sand Dunes"
+   },
+   "strokes": [[[2,2,13]],
+    [[3,1,13]],
+    [[3,3,10]],
+    [[2,4,13]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Rocky Snow",
+   "parent": "Snow",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Rocky Snow",
+    "P": "Snow"
+   },
+   "strokes": [[[2,2,15]],
+    [[3,1,15]],
+    [[3,3,2]],
+    [[2,4,15]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Grass",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Grass",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,11]],
+    [[3,1,11]],
+    [[3,3,8]],
+    [[2,4,11]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "Water",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Water",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,9]],
+    [[3,1,9]],
+    [[3,3,8]],
+    [[2,4,9]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "High Grass",
+   "parent": "High Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Grass",
+    "P": "High Dirt"
+   },
+   "strokes": [[[2,2,12]],
+    [[3,1,12]],
+    [[3,3,10]],
+    [[2,4,12]]
+   ]
+  },
+  {
+   "tileset": "Ice",
+   "label": "Ice",
+   "brush": "High Water",
+   "parent": "High Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Water",
+    "P": "High Dirt"
+   },
+   "strokes": [[[2,2,13]],
+    [[3,1,13]],
+    [[3,3,10]],
+    [[2,4,13]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Crevices",
+   "parent": "Dirt",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Crevices",
+    "P": "Dirt"
+   },
+   "strokes": [[[2,2,15]],
+    [[3,1,15]],
+    [[3,3,2]],
+    [[2,4,15]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Flagstones",
+   "parent": "Crushed Rock",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Flagstones",
+    "P": "Crushed Rock"
+   },
+   "strokes": [[[2,2,11]],
+    [[3,1,11]],
+    [[3,3,8]],
+    [[2,4,11]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "Sunken Ground",
+   "parent": "Crushed Rock",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "Sunken Ground",
+    "P": "Crushed Rock"
+   },
+   "strokes": [[[2,2,9]],
+    [[3,1,9]],
+    [[3,3,8]],
+    [[2,4,9]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "High Flagstones",
+   "parent": "High Crushed Rock",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Flagstones",
+    "P": "High Crushed Rock"
+   },
+   "strokes": [[[2,2,12]],
+    [[3,1,12]],
+    [[3,3,10]],
+    [[2,4,12]]
+   ]
+  },
+  {
+   "tileset": "Twilight",
+   "label": "Twilight",
+   "brush": "High Sunken Ground",
+   "parent": "High Crushed Rock",
+   "pieces": "15/15",
+   "mapping": {
+    "B": "High Sunken Ground",
+    "P": "High Crushed Rock"
+   },
+   "strokes": [[[2,2,13]],
+    [[3,1,13]],
+    [[3,3,10]],
+    [[2,4,13]]
+   ]
+  }
+ ],
+ "failsFor": []
+}

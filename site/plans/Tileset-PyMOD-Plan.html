@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Tileset support to PyMOD</title>
+<!-- Built by tools/build_site.py from plans/Tileset-PyMOD-Plan.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Add Tileset support to PyMOD</div>
+<h1 id="add-tileset-support-to-pymod">Add Tileset support to PyMOD</h1>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#context">Context</a></li><li><a href="#source-folder-convention-namecv5">Source folder convention (<code>&lt;name&gt;.cv5/</code>)</a></li><li><a href="#files">Files</a></li><li><a href="#tests">Tests</a></li><li><a href="#verification">Verification</a></li><li><a href="#limitations-of-the-unmodified-tileset-api-report-to-user">Limitations of the unmodified Tileset API (report to user)</a></li></ul></nav>
+<blockquote>
+<p><strong>Status:</strong> plan only, not implemented (<code>PyMS/PyMOD/Source/</code> has no tileset source yet). Written in an earlier session and moved here from the workspace root. Its &quot;Limitations&quot; section lists what the current <code>FileFormats/Tileset</code> API can't express; <a href="Tileset-FileFormat-Changes.html">Tileset-FileFormat-Changes.md</a> §3.5–§3.6 (model layer and whole-tileset package) would remove most of them, so the two should be designed together.</p>
+</blockquote>
+<h2 id="context">Context</h2>
+<p>PyMOD (the mod-project build tool) currently has no Tileset support — a grep for <code>tileset|cv5|vf4|vx4|vr4|dddata</code> across <code>PyMS/PyMOD/</code> finds nothing. The <code>FileFormats/Tileset</code> package (Tileset/CV5/VF4/VX4/VR4/DDDataBIN) is complete and already on the unified <code>load(AnyInputBytes)</code>/<code>save(AnyOutputBytes)</code> API. The goal: a <code>&lt;name&gt;.cv5/</code> source folder in a mod project compiles into the six tileset component files, built from a <strong>full source form</strong> (group-graphics BMPs + PyTILE settings text) with <strong>optional base binaries</strong>, <code>.wpe</code> included in outputs. <strong><code>FileFormats/Tileset</code> must not be modified</strong> — where its API limits the source-form approach, design around it and report the limitation (see &quot;Limitations&quot; section, which must be reported to the user on completion).</p>
+<p>Tilesets are PyMOD's first <em>multi-file-output</em> format beyond AIScript: one source folder emits <code>&lt;name&gt;.cv5/.vf4/.vx4|.vx4ex/.vr4/.wpe</code> plus <code>&lt;name&gt;/dddata.bin</code> (a subpath). Verified: <code>CopyArtifact</code> and <code>PackageMPQ.handle_source_file</code> both skip missing <code>output_files()</code> entries and handle subpaths (relpath → <code>name\dddata.bin</code> MPQ name); <code>CleanupIntermediates</code> deletes intermediates not in <code>meta.used_outputs</code>, which solves stale <code>.vx4</code>↔<code>.vx4ex</code> form switches automatically as long as the emitted form is chosen deterministically <em>before</em> the meta check.</p>
+<h2 id="source-folder-convention-namecv5">Source folder convention (<code>&lt;name&gt;.cv5/</code>)</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*.bmp</code> (sorted, excluding <code>palette.bmp</code>)</td>
+<td>Group graphics: 512px wide, height multiple of 32; each 32px strip = one CV5 group. Plain name → CV5 groups <strong>appended</strong> in sorted order. Name ending <code> &lt;start&gt;-&lt;end&gt;.bmp</code> → <strong>replaces</strong> those CV5 group ids (height must equal <code>(end-start+1)*32</code>).</td>
+</tr>
+<tr>
+<td><code>groups.txt</code> / <code>groups &lt;start&gt;-&lt;end&gt;.txt</code></td>
+<td>PyTILE group-settings text (<code>TileGroup:</code> and/or <code>DoodadGroup:</code> entries; a <code>DoodadGroup</code> entry makes its target group a doodad group). Plain form applies positionally to all group ids produced by this build's graphics; ranged form applies to that explicit id range.</td>
+</tr>
+<tr>
+<td><code>megatiles.txt</code> / <code>megatiles &lt;start&gt;-&lt;end&gt;.txt</code></td>
+<td>PyTILE megatile-settings text. Plain form applies to the concatenation of <code>cv5.get_group(gid).megatile_ids</code> for the build's groups (16 per group, row-major); ranged form to that megatile id range.</td>
+</tr>
+<tr>
+<td><code>palette.*</code></td>
+<td>Optional explicit palette via <code>Palette.load()</code> (auto-detects formats). Priority: <code>palette.*</code> &gt; base <code>.wpe</code> &gt; first graphics BMP's palette.</td>
+</tr>
+<tr>
+<td><code>&lt;name&gt;.cv5</code> + <code>.vf4</code> + <code>.vx4ex</code>/<code>.vx4</code> + <code>.vr4</code> + <code>.wpe</code> + <code>&lt;name&gt;/dddata.bin</code></td>
+<td>Optional base binaries (DAT-style, named like the folder). <strong>All-or-nothing</strong> — partial base → <code>CompileError</code> listing missing components (<code>Tileset.load</code> needs all six). <code>.vx4ex</code> preferred when both exist.</td>
+</tr>
+<tr>
+<td><code>config.json</code></td>
+<td>Compile settings (below).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Other <code>.txt</code> files → compile-log warning (silent typos like <code>group.txt</code> are a debugging trap). No base → start from <code>Tileset().new_file()</code>. No graphics/settings/base at all → DAT-style &quot;no input files&quot; warning + skip. Base-only is a valid passthrough build.</p>
+<h3 id="configjson-schema-defaults"><code>config.json</code> schema (defaults)</h3>
+<ul>
+<li><code>expanded: false</code> — expand VX4 (<code>vx4.expand()</code>) after load/new_file, emit <code>.vx4ex</code>. Implied true when base provides <code>.vx4ex</code>.</li>
+<li><code>minitiles_reuse_duplicates: true</code> → <code>minitiles_reuse_duplicates_old/new</code> (+flipped)</li>
+<li><code>megatiles_reuse_duplicates: false</code> → <code>megatiles_reuse_duplicates_old/new</code></li>
+<li><code>reuse_null_tile: true</code> → <code>mini/megatiles_reuse_null_with_id = 0</code> (else <code>None</code>)</li>
+<li><code>minitiles_expand_allowed</code> is NOT exposed — always <code>False</code> so the output form is deterministic; overflow with <code>expanded: false</code> → <code>CompileError</code> telling the user to set <code>&quot;expanded&quot;: true</code>.</li>
+</ul>
+<h2 id="files">Files</h2>
+<h3 id="1-create-pymspymodsourcetilesetpy-new">1. Create <code>PyMS/PyMOD/Source/Tileset.py</code> (new)</h3>
+<p><code>class Tileset(File)</code>, modeled on <a href="https://github.com/poiuyqwert/PyMS/blob/PyMOD/PyMS/PyMOD/Source/GRP.py">Source/GRP.py</a> + <a href="https://github.com/poiuyqwert/PyMS/blob/PyMOD/PyMS/PyMOD/Source/DAT.py">Source/DAT.py</a>'s base-file pattern:</p>
+<ul>
+<li><code>RE_TILESET_NAME = re.compile(r'.+?\.cv5$')</code>; <code>matches()</code> returns 1 on match.</li>
+<li><code>display_name()</code> → <code>f'{self.name} (tileset)'</code> (AIScript precedent for multi-output clarity).</li>
+<li><code>base_name()</code> → <code>self.name[:-len('.cv5')]</code>.</li>
+<li><code>output_files()</code> → <code>[&lt;name&gt;.cv5, &lt;base&gt;.vf4, &lt;base&gt;.vx4, &lt;base&gt;.vx4ex, &lt;base&gt;.vr4, &lt;base&gt;.wpe, os.path.join(base, 'dddata.bin')]</code> — both VX4 forms listed; consumers skip missing files.</li>
+<li>Input helpers (pure <code>os.listdir</code>/<code>os.path.isfile</code> path logic, mockable): <code>graphics_paths()</code>, <code>group_settings_paths()</code>, <code>megatile_settings_paths()</code>, <code>unrecognized_text_paths()</code>, <code>palette_path()</code>, plus <code>RE_GRAPHICS_IDS = re.compile(r' (\d+)-(\d+)\.bmp$')</code> and <code>RE_SETTINGS_NAME = re.compile(r'^(groups|megatiles)(?: (\d+)-(\d+))?\.txt$')</code>.</li>
+<li>Base binaries: <code>@dataclass BasePaths</code> (six paths, <code>all()</code>, <code>vx4_expanded()</code>), <code>base_paths() -&gt; BasePaths | None</code> (None when no component exists), <code>missing_base_components() -&gt; list[str]</code>.</li>
+</ul>
+<h3 id="2-modify-pymspymodsource__init__py">2. Modify <code>PyMS/PyMOD/Source/__init__.py</code></h3>
+<p>Import + append <code>Tileset</code> to <code>ITEM_TYPES</code>.</p>
+<h3 id="3-create-pymspymodcompilestepcompiletilesetpy-new">3. Create <code>PyMS/PyMOD/CompileStep/CompileTileset.py</code> (new)</h3>
+<p><code>class CompileTileset(BaseCompileStep)</code>, bucket <code>make_intermediates</code>, nested <code>@dataclass Config(JSON.Decodable)</code> with <code>from_json</code>/<code>default</code> (<a href="https://github.com/poiuyqwert/PyMS/blob/PyMOD/PyMS/PyMOD/CompileStep/CompileGRP.py">CompileGRP.py</a> pattern) plus <code>import_graphics_options() -&gt; ImportGraphicsOptions</code> mapping the config fields (<code>minitiles_expand_allowed=False</code> always).</p>
+<p><code>execute()</code> (FileFormats calls wrapped <code>try/except Exception → CompileError(..., internal_exception=e)</code>):</p>
+<ol>
+<li>Gather graphics/settings paths; log counts; warn per unrecognized <code>.txt</code>.</li>
+<li>Partial base (<code>missing_base_components()</code> non-empty) → <code>CompileError</code> listing present vs missing.</li>
+<li>No graphics, settings, or base → warn + return <code>None</code>.</li>
+<li>Load config; <code>inputs</code> = bmps + txts + palette + base files + <code>config.json</code> (if present).</li>
+<li><code>expanded = config.expanded or (base and base.vx4_expanded())</code>; compute the six <code>outputs</code> (cv5 first, one VX4 form); <code>meta.check_requires_update(inputs, outputs)</code> short-circuit.</li>
+<li>Build: <code>Tileset().load(base.cv5, vf4=..., vx4=..., ...)</code> with explicit kwargs, else <code>new_file()</code>; expand vx4 if requested.</li>
+<li>Palette: <code>palette.*</code> → <code>Palette().load</code> + <code>tileset.wpe.load_palette(...)</code>; else no base → first BMP's palette.</li>
+<li>Per sorted BMP: validate (512 wide, height%32, ranged height matches range, range within <code>cv5.group_count()</code>), then <code>import_graphics(TileType.group, [path], ids=range or None, options=...)</code>, accumulating <code>ordered_group_ids</code> (ranged → the range; plain → returned <code>new_ids</code>). One call per BMP so ids stay attributable (replace-mode returns <code>[]</code>).</li>
+<li>Group settings per file: ids = filename range, else <code>ordered_group_ids</code> (plain file with no graphics → <code>CompileError</code>). <strong>Doodad support:</strong> before importing, pre-scan the text for entry headers (<code>TileGroup:</code> / <code>DoodadGroup:</code> at column 0 — entries map positionally to ids) and set each target's <code>group.type</code>: <code>CV5Group.TYPE_DOODAD</code> for <code>DoodadGroup</code> entries, and back to <code>0</code> for <code>TileGroup</code> entries currently typed doodad (log conversions). <code>CV5Group.type</code> is a public attribute, so this is PyMOD-side only; it makes the settings text authoritative for group type and unblocks <code>import_group_settings</code>'s type-match check (which would otherwise reject <code>DoodadGroup</code> entries on freshly imported groups, since <code>import_graphics</code> creates <code>type = 0</code> and <code>DoodadGroupDef</code> has no <code>type</code> field). Then <code>import_group_settings(path, ids)</code>.</li>
+<li>Megatile settings per file: ids = filename range, else concat of <code>cv5.get_group(gid).megatile_ids</code> over <code>ordered_group_ids</code>; <code>import_megatile_settings(path, ids)</code>.</li>
+<li><code>tileset.save(outputs[0])</code> — auto-derives exactly the other five paths and mkdirs the dddata dir.</li>
+<li><code>meta.update_metas(inputs, outputs)</code>. Comment noting the opposite VX4 form is deliberately absent from outputs so <code>CleanupIntermediates</code> collects it.</li>
+</ol>
+<h3 id="4-modify-pymspymodcompilestepdeterminesourcefilespy">4. Modify <code>PyMS/PyMOD/CompileStep/DetermineSourceFiles.py</code></h3>
+<p>Import <code>CompileTileset</code>; add <code>elif isinstance(source_file, Source.Tileset): steps.append(CompileTileset(self.compile_thread, source_file))</code> before the <code>else</code> fall-through.</p>
+<h3 id="5-docs-pymshelpprogramspymodmd">5. Docs: <code>PyMS/Help/Programs/PyMOD.md</code></h3>
+<p>Add <code>*.cv5</code> to the source-types table + a Tileset section: folder convention, config table, all-or-nothing base rule, keep-megatile-0-the-null-tile recommendation, doodad limitation.</p>
+<h2 id="tests">Tests</h2>
+<p>Conventions (from <code>Tests/PyMOD/test_compile_dat.py</code>, <code>test_compile_lo.py</code>, <code>test_source_detection.py</code>): no disk writes — fake <code>ROOT_PATH</code>, mock <code>os.listdir</code>/<code>os.path.isfile</code>, patch meta methods and FileFormats <code>load</code>/<code>save</code> (<code>autospec=True</code> to capture instances), drain <code>output_queue</code> for log assertions, <code>CompileError</code>/<code>PyMSError</code> asserted with <code>assertIn</code> on a distinctive message substring. Committed fixtures <code>Tests/Tileset/two_groups.bmp</code>/<code>three_groups.bmp</code> are reusable read-only inputs.</p>
+<p>New <code>Tests/PyMOD/test_compile_tileset.py</code>:</p>
+<ul>
+<li>Source paths: sorted bmp inputs excluding <code>palette.bmp</code>/<code>config.json</code>; settings detection (<code>groups.txt</code>, ranged forms in; <code>notes.txt</code>/<code>group.txt</code> out); <code>output_files()</code> lists all components incl. both VX4 forms + dddata subpath; base detection (all present, <code>.vx4ex</code> preferred; partial → missing list; none → None).</li>
+<li>Config: defaults; <code>import_graphics_options()</code> mapping incl. <code>minitiles_expand_allowed is False</code> and <code>reuse_null_tile=False → None</code>.</li>
+<li>Compile step: no-inputs skip warning; meta-unchanged skip; append compile from <code>two_groups.bmp</code> (save called with intermediates cv5 path, instance has 2 groups × 16 megatile_ids); group settings get graphics-import ids in order; ranged files get their ranges; megatile settings ids = concat of groups' megatile_ids; a <code>DoodadGroup</code> entry in settings text sets the target group's <code>type</code> to <code>TYPE_DOODAD</code> and applies doodad fields (and a <code>TileGroup</code> entry converts a doodad-typed group back to 0); plain <code>groups.txt</code> without graphics → CompileError; partial base → CompileError; expanded vs not → <code>.vx4ex</code>/<code>.vx4</code> in outputs passed to meta calls; ranged-bmp height mismatch → CompileError; import/save failure → CompileError + <code>update_metas</code> not called; palette priority (palette.* overrides, first-BMP fallback); DetermineSourceFiles schedules CompileTileset.</li>
+<li><code>test_source_detection.py</code>: <code>matches('badlands.cv5') == 1</code>, <code>matches('.cv5') == 0</code>, <code>matches('badlands.cv5.bak') == 0</code>.</li>
+</ul>
+<h2 id="verification">Verification</h2>
+<p>From <code>/Users/zzahos/Projects/Personal/PyMS/PyMS</code>:</p>
+<ol>
+<li><code>pyenv exec python -m unittest discover -t . -s PyMS/Tests -p 'test_*.py'</code> (SFmpq failures expected on macOS).</li>
+<li><code>pylint</code> with the <code>.vscode/settings.json</code> args; <code>pyenv exec mypy --no-incremental PyMS/</code>.</li>
+<li>End-to-end: in the sample PyMOD project (<code>PyMS_support/Mod/</code> in the PyMS workspace), create a scratch <code>test.cv5/</code> source (copy <code>Tests/Tileset/two_groups.bmp</code> in), run a compile via the PyMOD UI or <code>compile_project.py</code>, and confirm the six outputs land in <code>.build/</code> (then remove the scratch source — don't commit changes to the sample project).</li>
+</ol>
+<h2 id="limitations-of-the-unmodified-tileset-api-report-to-user">Limitations of the unmodified Tileset API (report to user)</h2>
+<ol>
+<li><strong>All-or-nothing base binaries</strong> — <code>Tileset.load</code> requires all six components; can't base on just a <code>.cv5</code> or <code>.wpe</code>. Surfaced as a CompileError listing missing files.</li>
+<li><strong>Doodad group settings ARE authorable from source, but only via a PyMOD-side workaround; dddata placeability maps are not.</strong> <code>DoodadGroupDef</code> covers every doodad field, but has no <code>type</code> field, <code>TileGroupDef</code>'s encoder rejects type 1, <code>import_graphics</code> creates groups as type 0, and <code>import_group_settings</code> raises when a <code>DoodadGroup</code> entry targets a non-doodad group — so with the Tileset API alone, new doodad groups are impossible. PyMOD works around it by pre-scanning entry headers and setting the public <code>CV5Group.type</code> attribute before import. A cleaner fix would be Tileset-side (e.g. an import option or a <code>type</code>-carrying definition). Separately, <code>dddata.bin</code> (each doodad's 16×16 placeability map, 512 entries) has no text form at all — a from-scratch doodad's <code>dddata_id</code> references an all-zero map unless base binaries provide it.</li>
+<li><strong>Settings text is positional</strong> — <code>IDMode.comment</code> means ids in exported text are comments the importer ignores; PyMOD supplies ids via graphics order or filename ranges, and reordering entries in a file silently retargets them.</li>
+<li><strong>Replace-mode <code>import_graphics</code> returns no ids</strong> and megatile ids are never returned — reconstructed from filename ranges and <code>cv5.get_group().megatile_ids</code>.</li>
+<li><strong>Group <code>megatile_ids</code> wiring has no text form</strong> — CV5 groups can only be (re)pointed at megatiles via graphics import.</li>
+<li><strong>Null-tile dedup collisions</strong> — with <code>*_reuse_null_with_id = 0</code>, megatiles identical to megatile 0 (the null tile) collapse to id 0, so positional megatile settings can overwrite megatile 0's minitile flags; mitigated by megatile dedup defaulting off + docs recommending megatile 0 stay the null tile.</li>
+<li><strong>Graphics are BMP-only; palette has no text form</strong> — hence <code>palette.*</code> / first-BMP-palette convention.</li>
+<li><strong>Implicit VX4 expansion is content-dependent</strong> (<code>minitiles_expand_allowed</code> fires mid-import), which would make outputs nondeterministic — forbidden in favor of the explicit <code>expanded</code> config.</li>
+</ol>
+
+<footer>Built from <code>plans/Tileset-PyMOD-Plan.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

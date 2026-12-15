@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV5 Group Layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: controls on top; below them the strip scrolls sideways: one column per CV5 group (so the two halves of each
+   tile pair sit side by side like its two map tiles), one row per slot, a ruler of transition block labels above it. It is
+   drawn only where visible. Under the strip: the hovered CV5 group's megatiles at full size, its details, and the scheme legend. */
+:root {
+  --bg: #e9ecf3; --panel: #ffffff; --panel2: #eef1f7; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --hover: #ff2d8a;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144; --accent: #f2a93b; --hover: #ff4fa0;
+  }
+}
+:root[data-theme="dark"] { --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144; --accent: #f2a93b; --hover: #ff4fa0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--font-body); display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+h1 { font: 600 18px var(--font-display); margin: 0 8px 0 0; letter-spacing: .02em; }
+label.ctl { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+label.ctl output { font: 12px var(--font-mono); min-width: 3.2em; color: var(--fg); }
+select, input[type=number] { font: 13px var(--font-body); background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+input[type=number] { width: 80px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { font: 500 12px var(--font-body); background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.btn { font: 500 12px var(--font-body); background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.btn[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.seg button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* fixed height whatever the zoom (set by fitScroller to fit the strip at MAX_ZOOM), so zooming never moves the panels
+   or slides the strip out from under the mouse; the strip sits at the top and only ever scrolls sideways (the
+   horizontal scrollbar is always shown so the measured height never changes) */
+#scroller { flex: none; overflow-x: scroll; overflow-y: hidden; position: relative; padding: 8px 16px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#strip { position: relative; }
+#ruler { position: relative; overflow: hidden; font: 11px/1 var(--font-mono); color: var(--muted); }
+#ruler .lbl { position: absolute; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 3px; border-left: 1px solid var(--muted); line-height: 14px; }
+#ruler .lbl.major { color: var(--fg); font-weight: 600; }
+#imgwrap { position: relative; background: #000; cursor: crosshair; }
+#view { position: absolute; top: 0; }
+#lines .ln { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgb(255 255 255 / .55); pointer-events: none; }
+#cursor { position: absolute; top: -3px; bottom: -3px; border: 2px solid var(--hover); pointer-events: none; display: none; }
+#cursor.pinned { box-shadow: 0 0 0 1px #fff; }
+#tip { position: fixed; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; font: 12px var(--font-mono); display: none; z-index: 5; box-shadow: 0 2px 8px rgb(0 0 0 / .2); }
+#panels { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, auto) minmax(360px, 1fr) minmax(320px, 420px); }
+#panels > section { overflow: auto; padding: 12px 16px 24px; border-left: 1px solid var(--line); background: var(--panel); }
+#panels > section:first-child { border-left: 0; }
+h2 { font: 600 14px var(--font-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+h2 ~ h2 { margin-top: 16px; }
+#tiles .row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+#tiles figure { margin: 0 0 10px; }
+#tiles figcaption { font-size: 12px; color: var(--muted); margin-bottom: 3px; max-width: 260px; }
+#tiles canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.empty { color: var(--muted); font-size: 13px; }
+#desc { color: var(--muted); margin: 0; }
+#legend { display: flex; flex-direction: column; gap: 2px; }
+#legend .item { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+#legend .item:hover, #legend .item.on { background: var(--panel2); }
+#legend .item.dim { opacity: .35; }
+#legend .sw { width: 22px; height: 14px; border: 1px solid rgb(0 0 0 / .35); flex: none; border-radius: 2px; }
+#legend .n { margin-left: auto; color: var(--muted); font: 12px var(--font-mono); }
+#info { font-size: 13px; }
+#info .muted { color: var(--muted); }
+#info dl { display: grid; grid-template-columns: 96px 1fr; gap: 3px 10px; margin: 0; }
+#info dt { color: var(--muted); }
+#info dd { margin: 0; font-family: var(--font-mono); font-size: 12px; word-break: break-word; }
+#info .rel { margin: 0 0 10px; padding: 7px 9px; background: var(--panel2); border-left: 3px solid var(--hover); border-radius: 4px; }
+#info .links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 10px; }
+.mt { display: flex; flex-wrap: wrap; gap: 3px; }
+.mt span { font: 11px var(--font-mono); background: var(--panel2); border-radius: 3px; padding: 0 4px; }
+.mt span.rare { outline: 1px dashed var(--muted); }
+.mt span.on { background: var(--hover); color: #fff; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 18px; }
+kbd { font: 11px var(--font-mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; background: var(--panel2); }
+</style>
+</head>
+<body>
+<header>
+  <h1>CV5 Group Layout</h1>
+  <label class="ctl">Tileset <select id="tileset"></select></label>
+  <div class="seg" id="schemes" role="group" aria-label="Colour scheme"></div>
+  <label class="ctl">Zoom <input type="range" id="zoom" min="1" max="32" value="16"><output id="zoomval"></output></label>
+  <button id="fit" class="btn" title="Zoom so the shown CV5 groups exactly fill the strip's width">Fit width</button>
+  <label class="ctl"><input type="checkbox" id="hidepadding"> hide padding groups</label>
+  <label class="ctl">Colour overlay <input type="range" id="alpha" min="0" max="100" value="60"><output id="alphaval"></output></label>
+  <label class="ctl"><input type="checkbox" id="showlines" checked> transition block lines</label>
+  <label class="ctl">Go to CV5 group <input type="number" id="goto" min="0"></label>
+</header>
+<div id="scroller">
+  <div id="strip">
+    <div id="ruler"></div>
+    <div id="imgwrap">
+      <canvas id="view"></canvas>
+      <div id="lines"></div>
+      <div id="cursor"></div>
+    </div>
+  </div>
+</div>
+<div id="panels">
+  <section id="tiles"><h2>Megatiles</h2><p class="empty">Hover a column to see its megatiles at full size.</p></section>
+  <section>
+    <h2>CV5 group</h2>
+    <div id="info"><p class="empty">Hover a column in the strip, or a legend entry.</p></div>
+    <p class="hint">One column per CV5 group, one row per slot: the two halves of each tile pair sit side by side as its two map tiles are placed. At zoom 32 megatiles are full size; black is the null tile (megatile 0). The wheel scrolls sideways, <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + wheel zooms. Click to pin (<kbd>←</kbd>/<kbd>→</kbd> CV5 group, <kbd>↑</kbd>/<kbd>↓</kbd> slot, <kbd>Esc</kbd> unpin); click a legend entry to pin it.</p>
+  </section>
+  <section>
+    <h2 id="schemetitle"></h2>
+    <p id="desc"></p>
+    <h2>Legend</h2>
+    <div id="legend"></div>
+  </section>
+</div>
+<div id="tip"></div>
+<script>
+/*__DATA__*/
+</script>
+<script>
+const HARD = { 49: 'BL', 50: 'TR', 51: 'BR', 52: 'TL', 53: 'FR', 54: 'FL', 55: 'LH', 56: 'RH' };
+const SIDES = ['left', 'top', 'right', 'bottom'];
+const CV5_FLAGS = [[0x1, 'walkable'], [0x4, 'unwalkable'], [0x10, 'has doodad cover'], [0x40, 'creep'], [0x80, 'unbuildable'], [0x100, 'blocks view'],
+  [0x200, 'mid ground'], [0x400, 'high ground'], [0x800, 'occupied'], [0x1000, 'receding creep'], [0x2000, 'cliff edge'], [0x4000, 'temporary creep'], [0x8000, 'special placeable']];
+const ROLE_TEXT = { null: 'null group (CV5 group 0)', creep: 'creep group', direct: 'direct tile (terrain type 0, never placed by ISOM)', padding: 'padding group (terrain type 0, no megatiles)', brush: 'brush tile pair',
+  diagonal: 'diagonal', corner: 'corner (FR/FL)', flank: 'flank (LH/RH)', face: 'face (face row or foot row)', 'under-face': 'under-face (diagonal-shaped, under a face row)', junction: 'junction (all four links hard, where two shapes meet)',
+  'under-cliff': "under-cliff (another cliff transition's face links)" };
+const TILE = 32, ATLAS_COLS = 64, LANE = 15, LANES = 3, MAX_ZOOM = TILE;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// focus / hover / pinned are {g: group (column), x: slot (row)}
+// fit: the zoom was set by Fit width, so it is refitted when the shown width changes; zoom can then be fractional
+const state = { ts: null, scheme: 'role', zoom: 16, alpha: 0.6, hidePadding: false, fit: false, hover: null, pinned: null, legend: null, legendPinned: null, highlight: null };
+const store = { get(k) { try { return localStorage.getItem('cv5layout.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('cv5layout.' + k, v); } catch (e) {} } };
+
+// ---- data helpers
+const T = () => state.ts;
+const typeName = t => T().typeNames[t] || ('type ' + t);
+const blockOf = g => T().block[g] >= 0 ? T().blocks[T().block[g]] : null;
+const blockName = b => `${typeName(b.outer)} / ${typeName(b.inner)} (terrain type ${b.type})`;
+const stack = g => [T().words[g][7], T().words[g][9]];
+const links = g => T().words[g].slice(2, 6);
+const slotCounts = g => { const m = T().megatiles[g]; let c = m.indexOf(0); if (c < 0) c = 16; return [c, m.slice(c).filter(x => x).length]; };
+const lgOf = (g, x) => { const v = T().schemes[state.scheme].lg[g]; return Array.isArray(v) ? v[x] : v; };
+const isTerrain = g => T().block[g] >= 0;
+// groups shown in the strip: all of them, or up to the last group that is not a padding group
+const shown = () => state.hidePadding ? T().usedCount : T().count;
+
+// per tileset: the decoded megatile atlas, megatile id -> atlas cell, and how many slots use each megatile
+const cache = new Map();
+function tilesetCache(t) {
+  if (!cache.has(t.file)) {
+    const img = new Image(), index = new Map(), uses = new Map();
+    t.atlasIds.forEach((m, i) => index.set(m, i));
+    for (const row of t.megatiles) for (const m of row) if (m) uses.set(m, (uses.get(m) || 0) + 1);
+    const c = { img, index, uses, ready: false };
+    img.onload = () => { c.ready = true; if (T() === t) { drawView(); drawTiles(); } };
+    img.src = t.atlas;
+    cache.set(t.file, c);
+  }
+  return cache.get(t.file);
+}
+const C = () => tilesetCache(T());
+function drawMegatile(ctx, m, dx, dy, w, h = w) {
+  const c = C();
+  if (!m || !c.ready) { ctx.fillStyle = '#000'; ctx.fillRect(dx, dy, w, h); return; }
+  const i = c.index.get(m);
+  ctx.drawImage(c.img, (i % ATLAS_COLS) * TILE, Math.floor(i / ATLAS_COLS) * TILE, TILE, TILE, dx, dy, w, h);
+}
+
+function linkText(g, link) {
+  if (HARD[link]) return HARD[link] + ' (hard link)';
+  if (link === 0) return '0';
+  const owner = Object.entries(T().brushLinks).find(([, v]) => v === link);
+  if (owner) return `${link}: ${typeName(+owner[0])}'s brush link`;
+  const b = blockOf(g);
+  if (b && b.ownFaces.includes(link)) return `${link}: face link of this cliff transition`;
+  const cliff = T().blocks.find(c => !c.addon && c.ownFaces.includes(link));
+  return cliff ? `${link}: face link of ${blockName(cliff)}` : `${link}: soft link`;
+}
+
+// ---- what to highlight for a hovered CV5 group (and, for megatile schemes, a hovered slot)
+function relation(g, x) {
+  const t = T(), role = t.role[g], b = blockOf(g), all = [...Array(t.count).keys()];
+  const rows = f => new Set(all.filter(f));
+  switch (state.scheme) {
+    case 'role':
+      return { rows: rows(h => t.role[h] === role), text: `Every CV5 group with group role <b>${esc(ROLE_TEXT[role] || role)}</b>.` };
+    case 'brush': {
+      if (role === 'brush') {
+        const ty = t.words[g][0];
+        return { rows: rows(h => t.words[h][0] === ty || (blockOf(h) && [blockOf(h).outer, blockOf(h).inner].includes(ty))),
+          text: `The <b>${esc(typeName(ty))}</b> brush tile pair and every transition that uses it.` };
+      }
+      if (b) return { rows: rows(h => (blockOf(h) && blockOf(h).type === b.type) || (t.role[h] === 'brush' && [b.outer, b.inner].includes(t.words[h][0]))),
+        text: `All transition blocks of <b>${esc(blockName(b))}</b> and its two brushes' tile pairs. Child brush (its hue): <b>${esc(typeName(b.child))}</b>.` };
+      return null;
+    }
+    case 'template': {
+      if (!b) return null;
+      const off = t.offset[g];
+      return { rows: rows(h => blockOf(h) && blockOf(h).template === b.template && t.offset[h] === off),
+        text: `Offset <b>+${off}</b> of every transition block using <b>${esc(b.template)}</b>: terrain types ${t.blocks.filter(c => c.template === b.template).map(c => c.type).join(', ')}.` };
+    }
+    case 'stack': {
+      if (!b) return null;
+      const [top, bottom] = stack(g);
+      const below = rows(h => blockOf(h) && blockOf(h).type === b.type && bottom && stack(h)[0] === bottom);
+      const above = rows(h => blockOf(h) && blockOf(h).type === b.type && top && stack(h)[1] === top);
+      return { rows: new Set([g, ...below, ...above]), text: `Same terrain type (${b.type}): ${bottom ? `<b>${below.size}</b> CV5 groups with stack top ${bottom} can sit below` : 'nothing stacks below'}; ${top ? `<b>${above.size}</b> CV5 groups with stack bottom ${top} can sit above` : 'nothing stacks above'}.` };
+    }
+    case 'partners': {
+      if (!b) return null;
+      const [top, bottom] = stack(g);
+      if (!top && !bottom) return { rows: new Set([g, g ^ 1]), text: 'Not stacked.' };
+      // can sit directly below / above: matching stack connector and the same link on the shared link side
+      const below = rows(h => isTerrain(h) && h >> 1 !== g >> 1 && bottom && stack(h)[0] === bottom && links(h)[1] === links(g)[3]);
+      const above = rows(h => isTerrain(h) && h >> 1 !== g >> 1 && top && stack(h)[1] === top && links(h)[3] === links(g)[1]);
+      const where = set => { const blocks = [...new Set([...set].map(h => blockOf(h)))]; return blocks.map(c => c === b ? 'this transition block' : `the terrain type ${c.type} transition block at ${c.start}`).join(', '); };
+      return { rows: new Set([g, ...below, ...above]), text: `${bottom ? `Below (stack top ${bottom}): <b>${below.size}</b> CV5 groups in ${esc(where(below)) || 'no transition block'}` : 'Nothing stacks below'}. ${top ? `Above (stack bottom ${top}): <b>${above.size}</b> CV5 groups in ${esc(where(above)) || 'no transition block'}` : 'Nothing stacks above'}.` };
+    }
+    case 'links': {
+      if (!isTerrain(g) && role !== 'brush') return null;
+      const key = links(g).join(',');
+      const set = rows(h => (isTerrain(h) || t.role[h] === 'brush') && links(h).join(',') === key);
+      return { rows: set, text: `<b>${set.size}</b> CV5 groups with exactly these four links (${set.size > 2 ? 'stack variants share one link key' : 'one tile pair'}).` };
+    }
+    case 'shape': {
+      const sh = t.shapes[g];
+      if (!b || !sh) return b ? { rows: new Set([g, g ^ 1]), text: 'Not a shape group: ISOM only reaches it through a stack or the link key.' } : null;
+      const names = new Set(sh.map(s => s.split('.')[0]));
+      return { rows: rows(h => blockOf(h) === b && (t.shapes[h] || []).some(s => names.has(s.split('.')[0]))),
+        text: `CV5 groups of this transition block that fill shape quadrants of the same shapes: ${[...names].join(', ')}.` };
+    }
+    case 'height': {
+      const f = t.words[g][1];
+      return { rows: rows(h => t.words[h][1] === f && t.megatiles[h].some(m => m)), text: `CV5 groups with group flags <b>0x${f.toString(16).padStart(4, '0')}</b>.` };
+    }
+    case 'slots': {
+      const sc = slotCounts(g).join('/');
+      return { rows: rows(h => t.megatiles[h].some(m => m) && slotCounts(h).join('/') === sc), text: `CV5 groups with ${slotCounts(g)[0]} common slots and ${slotCounts(g)[1]} rare slots.` };
+    }
+    case 'megatile': case 'reuse': {
+      const m = x != null ? t.megatiles[g][x] : 0;
+      if (!m) return null;
+      const n = C().uses.get(m);
+      return { pixel: (h, y) => t.megatiles[h][y] === m, text: `Megatile <b>${m}</b> is used by <b>${n}</b> slot${n > 1 ? 's' : ''} in ${all.filter(h => t.megatiles[h].includes(m)).length} CV5 groups.` };
+    }
+  }
+  return null;
+}
+
+// ---- strip: only the visible columns are drawn, megatiles first, then the scheme colour at the overlay alpha, then dimming
+function drawView() {
+  const t = T(), z = state.zoom, sc = $('scroller'), wrap = $('imgwrap'), cv = $('view');
+  const first = Math.max(0, Math.floor((sc.scrollLeft - wrap.offsetLeft) / z) - 1);
+  const last = Math.min(shown(), first + Math.ceil(sc.clientWidth / z) + 3);
+  // cell edges are rounded to whole pixels so a fractional (fitted) zoom tiles without seams
+  const left = Math.round(first * z), edge = i => Math.round(i * z), size = i => edge(i + 1) - edge(i);
+  const dpr = window.devicePixelRatio || 1, w = Math.max(0, edge(last) - left), h = edge(16);
+  cv.style.left = left + 'px'; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = z < TILE;
+  ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  const colours = t.schemes[state.scheme].legend.map(l => l[1]), linksScheme = state.scheme === 'links', hl = state.highlight;
+  for (let g = first; g < last; g++) {
+    const px = edge(g) - left, pw = size(g), mts = t.megatiles[g];
+    for (let x = 0; x < 16; x++) {
+      const m = mts[x], py = edge(x), ph = size(x);
+      if (m) drawMegatile(ctx, m, px, py, pw, ph);
+      const n = lgOf(g, x);
+      if (n >= 0 && (m || linksScheme) && state.alpha > 0) {
+        ctx.globalAlpha = m ? state.alpha : 1; ctx.fillStyle = colours[n]; ctx.fillRect(px, py, pw, ph);
+      }
+      if (hl && !hl(g, x)) { ctx.globalAlpha = 0.78; ctx.fillStyle = '#000'; ctx.fillRect(px, py, pw, ph); }
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+let frame = 0;
+const redraw = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; drawView(); }); };
+
+// ---- full-size megatiles of the focused CV5 group: its tile pair as in the strip, the focused slot as placed, and the megatile
+function drawTiles() {
+  const box = $('tiles'), focus = state.pinned || state.hover;
+  if (!focus) { box.innerHTML = '<h2>Megatiles</h2><p class="empty">Hover a column to see its megatiles at full size.</p>'; return; }
+  const t = T(), g = focus.g, x = focus.x ?? 0;
+  const figure = (caption, cw, ch, draw, scale = 1) => {
+    const f = document.createElement('figure'), cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch; cv.style.width = cw * scale + 'px';
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; draw(ctx);
+    f.innerHTML = `<figcaption>${caption}</figcaption>`; f.append(cv); return f;
+  };
+  const outline = (ctx, dx, dy, ow, oh) => { ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--hover'); ctx.lineWidth = 2; ctx.strokeRect(dx + 1, dy + 1, ow - 2, oh - 2); };
+  const usedSlots = r => { const m = t.megatiles[r]; let n = 16; while (n > 1 && !m[n - 1]) n--; return n; };
+  box.innerHTML = '<h2>Megatiles</h2>';
+  const row = document.createElement('div');
+  row.className = 'row';
+  const even = g & ~1, slots = Math.max(usedSlots(even), usedSlots(even | 1));
+  row.append(figure(`Tile pair of CV5 groups ${even}–${even | 1}, slots 0–${slots - 1}: one slot per row (dashed = rare slots)`, 2 * TILE, slots * TILE, ctx => {
+    for (const [col, grp] of [[0, even], [1, even | 1]]) {
+      const [common] = slotCounts(grp);
+      for (let i = 0; i < slots; i++) {
+        drawMegatile(ctx, t.megatiles[grp][i], col * TILE, i * TILE, TILE);
+        if (i > common && t.megatiles[grp][i]) { ctx.setLineDash([3, 3]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(col * TILE + .5, i * TILE + .5, TILE - 1, TILE - 1); ctx.setLineDash([]); }
+      }
+    }
+    outline(ctx, 0, x * TILE, 2 * TILE, TILE);
+  }));
+  const detail = document.createElement('div');
+  detail.append(figure(`Slot ${x} of the tile pair, 2×`, 2 * TILE, TILE, ctx => {
+    drawMegatile(ctx, t.megatiles[even][x], 0, 0, TILE); drawMegatile(ctx, t.megatiles[even | 1][x], TILE, 0, TILE);
+  }, 2));
+  const m = t.megatiles[g][x];
+  if (m) detail.append(figure(`Megatile ${m}, 4× (used by ${C().uses.get(m)} slot${C().uses.get(m) > 1 ? 's' : ''})`, TILE, TILE, ctx => drawMegatile(ctx, m, 0, 0, TILE), 4));
+  row.append(detail);
+  box.append(row);
+}
+
+// ---- page
+function setTileset(i) {
+  state.ts = LAYOUT.tilesets[i];
+  tilesetCache(state.ts);
+  let used = state.ts.count;
+  while (used > 2 && state.ts.role[used - 1] === 'padding') used--;
+  state.ts.usedCount = used + (used % 2);
+  state.pinned = state.hover = state.legend = state.legendPinned = null;
+  store.set('tileset', i);
+  $('tileset').value = i;
+  $('goto').max = state.ts.count - 1;
+  if (state.fit) fitWidth(); else render();
+}
+function setScheme(s) {
+  state.scheme = s; state.legend = state.legendPinned = null;
+  store.set('scheme', s);
+  for (const btn of $('schemes').children) btn.setAttribute('aria-pressed', btn.dataset.s === s);
+  render();
+}
+function layout() {
+  const t = T(), z = state.zoom;
+  $('strip').style.width = shown() * z + 'px';
+  $('imgwrap').style.width = shown() * z + 'px'; $('imgwrap').style.height = Math.round(16 * z) + 'px';
+}
+function render() {
+  const z = state.zoom;
+  $('zoomval').textContent = (Number.isInteger(z) ? z : z.toFixed(2)) + (z === TILE ? '× (1:1)' : '×');
+  $('fit').setAttribute('aria-pressed', state.fit);
+  $('alphaval').textContent = Math.round(state.alpha * 100) + '%';
+  layout();
+  $('schemetitle').textContent = LAYOUT.schemes[state.scheme].name;
+  $('desc').textContent = LAYOUT.schemes[state.scheme].description;
+  drawRuler(); drawLegend(); refresh();
+}
+function sections() {
+  // [start, label, major] for the ruler: brushes, direct tile runs, transition blocks, padding
+  const t = T(), out = [];
+  let prev = null;
+  for (let g = 0; g < shown(); g += 2) {
+    const role = t.role[g], b = blockOf(g);
+    let key, label, major = false;
+    if (b) { key = 'b' + t.block[g]; label = `${b.start} ${blockName(b)} · ${b.template}`; major = true; }
+    else if (role === 'brush') { key = 'brush' + g; label = `${g} ${typeName(t.words[g][0])}`; }
+    else { key = role; label = `${g} ${role}`; major = role !== 'creep'; }
+    if (key !== prev) { out.push([g, label, major]); prev = key; }
+  }
+  return out;
+}
+function drawRuler() {
+  // labels go into the first lane that is free at their start; ones that fit in no lane are dropped
+  const z = state.zoom, laneEnd = Array(LANES).fill(-1e9);
+  let html = '', lhtml = '';
+  for (const [g, label, major] of sections()) {
+    const x = g * z;
+    lhtml += `<div class="ln" style="left:${x}px"></div>`;
+    const lane = laneEnd.findIndex(end => end < x);
+    if (lane < 0) continue;
+    laneEnd[lane] = x + label.length * 6.7 + 12;
+    // labels stop at the strip's end, so they never widen the scrollable area
+    html += `<div class="lbl${major ? ' major' : ''}" style="left:${x}px;top:${lane * LANE}px;height:${(LANES - lane) * LANE}px;max-width:${shown() * z - x}px" title="${esc(label)}">${esc(label)}</div>`;
+  }
+  $('ruler').style.height = LANES * LANE + 'px';
+  $('ruler').innerHTML = html;
+  $('lines').innerHTML = $('showlines').checked ? lhtml : '';
+}
+// legend entries that differ only by the light/dark transition block alternation are shown (and highlighted) as one item
+let legendItems = [];
+function drawLegend() {
+  const s = T().schemes[state.scheme], counts = new Map(), byLabel = new Map();
+  s.lg.forEach((v, g) => (Array.isArray(v) ? v : [v]).forEach((n, x) => { if (n >= 0 && (T().megatiles[g][x] || state.scheme === 'links' || !Array.isArray(v))) counts.set(n, (counts.get(n) || 0) + 1); }));
+  s.legend.forEach(([label, col], n) => {
+    const base = label.replace(/ \(alternate( transition block)?\)$/, '');
+    if (!byLabel.has(base)) byLabel.set(base, { label: base, cols: [], idx: new Set(), count: 0 });
+    const it = byLabel.get(base); it.cols.push(col); it.idx.add(n); it.count += counts.get(n) || 0;
+  });
+  legendItems = [...byLabel.values()];
+  const unit = Array.isArray(s.lg[0]) ? 'slots' : 'CV5 groups';
+  $('legend').innerHTML = legendItems.map((it, n) => `<div class="item" data-n="${n}"><span class="sw" style="background:linear-gradient(90deg,${it.cols.map((c, i) => `${c} ${100 * i / it.cols.length}% ${100 * (i + 1) / it.cols.length}%`).join(',')})"></span><span>${esc(it.label)}</span><span class="n" title="${unit}">${it.count}</span></div>`).join('');
+}
+const itemOf = lg => legendItems.findIndex(it => it.idx.has(lg));
+function refresh() {
+  const focus = state.pinned || state.hover, legendN = state.legendPinned ?? state.legend;
+  let rel = null;
+  state.highlight = null;
+  if (legendN != null) {
+    const idx = legendItems[legendN].idx;
+    state.highlight = (g, x) => idx.has(lgOf(g, x));
+  } else if (focus) {
+    rel = relation(focus.g, focus.x);
+    if (rel) state.highlight = rel.pixel || ((g) => rel.rows.has(g));
+  }
+  drawView();
+  for (const el of $('legend').children) {
+    el.classList.toggle('on', +el.dataset.n === legendN);
+    el.classList.toggle('dim', legendN != null && +el.dataset.n !== legendN);
+  }
+  const cur = $('cursor');
+  if (focus) { cur.style.display = 'block'; cur.style.left = focus.g * state.zoom - 2 + 'px'; cur.style.width = state.zoom + 4 + 'px'; cur.classList.toggle('pinned', !!state.pinned); }
+  else cur.style.display = 'none';
+  drawTiles();
+  if (focus) showInfo(focus.g, focus.x, rel);
+  else if (legendN != null) showLegendInfo(legendN);
+  else $('info').innerHTML = '<p class="empty">Hover a column in the strip, or a legend entry.</p>';
+}
+function showLegendInfo(n) {
+  const it = legendItems[n], groups = new Set();
+  for (let g = 0; g < T().count; g++) for (let x = 0; x < 16; x++) if (it.idx.has(lgOf(g, x))) groups.add(g);
+  const list = [...groups], runs = [];
+  for (const g of list) { const r = runs[runs.length - 1]; if (r && r[1] === g - 1) r[1] = g; else runs.push([g, g]); }
+  $('info').innerHTML = `<div class="rel"><b>${esc(it.label)}</b>: ${list.length} CV5 groups</div><dl><dt>CV5 group runs</dt><dd>${runs.slice(0, 60).map(([a, b]) => a === b ? a : a + '–' + b).join(', ')}${runs.length > 60 ? ', …' : ''}</dd></dl>`;
+}
+function showInfo(g, x, rel) {
+  const t = T(), w = t.words[g], role = t.role[g], b = blockOf(g), [top, bottom] = stack(g);
+  const rows = [];
+  const add = (k, v) => rows.push(`<dt>${k}</dt><dd>${v}</dd>`);
+  add('CV5 group', `${g} <span class="muted">(${g % 2 ? 'right' : 'left'} half of the tile pair ${g & ~1}–${g | 1})</span>`);
+  add('Terrain type', w[0] === 0 ? '0 (not part of ISOM)' : b ? `${w[0]}: transition ${esc(typeName(b.outer))} / ${esc(typeName(b.inner))}` : `${w[0]}: ${esc(typeName(w[0]))}`);
+  add('Group role', esc(ROLE_TEXT[role] || role));
+  const lg = lgOf(g, x ?? 0);
+  if (lg != null && lg >= 0) add('Colour', `<span style="display:inline-block;width:12px;height:12px;vertical-align:-2px;border:1px solid #0006;background:${t.schemes[state.scheme].legend[lg][1]}"></span> ${esc(legendItems[itemOf(lg)].label)}`);
+  if (b) {
+    add('Transition block', `${b.start}–${b.end - 1} · ${esc(blockName(b))}${b.addon ? ' · add-on transition block' : ''}`);
+    add('Block template', `${esc(b.template)} · offset +${t.offset[g]}`);
+    add('Link signature', esc(t.signature[g]));
+    add('Child brush', esc(typeName(b.child)));
+    if (b.cliffAbove != null && role === 'under-cliff') { const c = t.blocks.find(c => c.start === b.cliffAbove); add('Cliff above', esc(blockName(c))); }
+  }
+  add('Links', `<div class="links">${links(g).map((l, i) => `<span>${SIDES[i]}: ${esc(linkText(g, l))}</span>`).join('')}</div>`);
+  add('Stack connectors', `stack top ${top} · stack bottom ${bottom}${w[6] || w[8] ? ` · left ${w[6]} · right ${w[8]}` : ''}`);
+  const otherHalf = t.words[g ^ 1][1];
+  add('Group flags', `0x${w[1].toString(16).padStart(4, '0')} ${esc(CV5_FLAGS.filter(([v]) => w[1] & v).map(([, n]) => n).join(', '))}${otherHalf !== w[1] ? ` <b>(other half ${g ^ 1}: 0x${otherHalf.toString(16).padStart(4, '0')})</b>` : ''}`);
+  if (t.shapes[g]) add('Shape quadrants', esc(t.shapes[g].map(s => { const [shape, q] = s.split('.'); return `${shape} ${q.toUpperCase()}`; }).join(', ')));
+  const [common, rare] = slotCounts(g);
+  add('Slots', `${common} common slots · ${rare} rare slots`);
+  add('Megatiles', `<div class="mt">${t.megatiles[g].map((m, i) => m || i < common ? `<span class="${i > common ? 'rare' : ''}${i === x ? ' on' : ''}" title="slot ${i}${m ? ', used ' + C().uses.get(m) + '×' : ''}">${m}</span>` : '').join('')}</div>`);
+  $('info').innerHTML = (rel ? `<div class="rel">${rel.text}${rel.rows ? ` <span class="muted">(${rel.rows.size} highlighted)</span>` : ''}</div>` : '') + `<dl>${rows.join('')}</dl>`;
+}
+
+// ---- events
+function hit(e) {
+  const r = $('imgwrap').getBoundingClientRect(), z = state.zoom;
+  const g = Math.floor((e.clientX - r.left) / z), x = Math.floor((e.clientY - r.top) / z);
+  return g >= 0 && g < shown() && x >= 0 && x < 16 ? { g, x } : null;
+}
+$('imgwrap').addEventListener('mousemove', e => {
+  const h = hit(e), tip = $('tip');
+  if (!h) { tip.style.display = 'none'; return; }
+  const lg = lgOf(h.g, h.x);
+  tip.textContent = `CV5 group ${h.g} · slot ${h.x} · megatile ${T().megatiles[h.g][h.x]} · ${lg >= 0 ? legendItems[itemOf(lg)].label : 'black (null tile or unused)'}`;
+  tip.style.display = 'block'; tip.style.left = e.clientX + 16 + 'px'; tip.style.top = e.clientY + 12 + 'px';
+  if (state.pinned || state.legendPinned != null) return;
+  if (!state.hover || state.hover.g !== h.g || state.hover.x !== h.x) { state.hover = h; refresh(); }
+});
+$('imgwrap').addEventListener('mouseleave', () => { $('tip').style.display = 'none'; if (!state.pinned) { state.hover = null; refresh(); } });
+$('imgwrap').addEventListener('click', e => {
+  const h = hit(e); state.legendPinned = null;
+  state.pinned = state.pinned && h && state.pinned.g === h.g && state.pinned.x === h.x ? null : h;
+  state.hover = h; refresh();
+});
+$('legend').addEventListener('mouseover', e => { const it = e.target.closest('.item'); if (it && !state.pinned) { state.legend = +it.dataset.n; refresh(); } });
+$('legend').addEventListener('mouseleave', () => { state.legend = null; refresh(); });
+$('legend').addEventListener('click', e => {
+  const it = e.target.closest('.item'); if (!it) return;
+  state.pinned = null; state.legendPinned = state.legendPinned === +it.dataset.n ? null : +it.dataset.n; refresh();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'Escape') { state.pinned = null; state.legendPinned = null; refresh(); }
+  if (!state.pinned) return;
+  const step = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  state.pinned = { g: Math.max(0, Math.min(shown() - 1, state.pinned.g + step[0])), x: Math.max(0, Math.min(15, state.pinned.x + step[1])) };
+  scrollToGroup(state.pinned.g, true); refresh();
+});
+function setZoom(z, anchorX, fit = false) {
+  const sc = $('scroller'), old = state.zoom;
+  state.fit = fit;
+  z = Math.max(1, Math.min(MAX_ZOOM, z));
+  if (z === old) { render(); return; }
+  const left = $('imgwrap').offsetLeft, ax = anchorX ?? sc.clientWidth / 2;
+  const col = (sc.scrollLeft + ax - left) / old;
+  state.zoom = z; $('zoom').value = z; store.set('zoom', z);
+  layout();
+  sc.scrollLeft = col * z + left - ax;
+  render();
+}
+$('scroller').addEventListener('wheel', e => {
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) {
+    const z = state.zoom;
+    setZoom(e.deltaY < 0 ? Math.max(z + 1, Math.round(z * 1.15)) : Math.min(z - 1, Math.round(z / 1.15)), e.clientX - $('scroller').getBoundingClientRect().left);
+  } else {
+    // the strip only scrolls sideways
+    $('scroller').scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  }
+}, { passive: false });
+$('scroller').addEventListener('scroll', redraw);
+window.addEventListener('resize', () => { if (state.fit) fitWidth(); else redraw(); });
+$('zoom').addEventListener('input', e => setZoom(+e.target.value));
+// zoom so the shown CV5 groups exactly fill the strip area's width (not below 1×, not above full size)
+function fitWidth() {
+  const sc = $('scroller'), cs = getComputedStyle(sc);
+  const width = sc.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  setZoom(Math.max(1, Math.min(MAX_ZOOM, width / shown())), 0, true);
+  sc.scrollLeft = 0;
+}
+$('fit').addEventListener('click', fitWidth);
+$('hidepadding').addEventListener('change', e => {
+  state.hidePadding = e.target.checked; store.set('hideUnused', e.target.checked ? '1' : '');
+  if (state.pinned && state.pinned.g >= shown()) state.pinned = null;
+  if (state.fit) fitWidth(); else render();
+});
+$('alpha').addEventListener('input', e => { state.alpha = +e.target.value / 100; store.set('alpha', e.target.value); $('alphaval').textContent = e.target.value + '%'; drawView(); });
+$('showlines').addEventListener('change', drawRuler);
+function scrollToGroup(g, ifNeeded) {
+  const sc = $('scroller'), x = $('imgwrap').offsetLeft + g * state.zoom;
+  if (ifNeeded && x > sc.scrollLeft + 40 && x < sc.scrollLeft + sc.clientWidth - 40) return;
+  sc.scrollLeft = x - sc.clientWidth / 3;
+}
+$('goto').addEventListener('change', e => {
+  const g = Math.max(0, Math.min(shown() - 1, +e.target.value));
+  state.pinned = { g, x: 0 }; state.legendPinned = null; scrollToGroup(g); refresh();
+});
+
+// ---- init
+LAYOUT.tilesets.forEach((t, i) => $('tileset').add(new Option(`${t.label} (${t.file}.cv5)`, i)));
+for (const [s, info] of Object.entries(LAYOUT.schemes)) {
+  const btn = document.createElement('button');
+  btn.textContent = info.name; btn.dataset.s = s; btn.title = info.description;
+  btn.addEventListener('click', () => setScheme(s));
+  $('schemes').append(btn);
+}
+$('tileset').addEventListener('change', e => setTileset(+e.target.value));
+state.zoom = Math.max(1, Math.min(MAX_ZOOM, +(store.get('zoom') || 16))); $('zoom').value = state.zoom;
+state.hidePadding = !!store.get('hideUnused'); $('hidepadding').checked = state.hidePadding;
+state.alpha = +(store.get('alpha') ?? 60) / 100; $('alpha').value = Math.round(state.alpha * 100);
+const savedScheme = store.get('scheme');
+state.scheme = LAYOUT.schemes[savedScheme] ? savedScheme : 'role';
+for (const btn of $('schemes').children) btn.setAttribute('aria-pressed', btn.dataset.s === state.scheme);
+const savedTs = +(store.get('tileset') || 0);
+setTileset(LAYOUT.tilesets[savedTs] ? savedTs : 0);
+// the strip area is exactly tall enough for the ruler and the strip at MAX_ZOOM, plus its padding, border and scrollbar
+function fitScroller() {
+  const sc = $('scroller'), cs = getComputedStyle(sc);
+  const chrome = sc.offsetHeight - sc.clientHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  sc.style.height = LANES * LANE + 16 * MAX_ZOOM + chrome + 'px';
+}
+fitScroller();
+</script>
+<script>__GLOSSARY__</script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISOM: how StarCraft&#x27;s isometric terrain works, and how PyTILE could edit it</title>
+<!-- Built by tools/build_site.py from docs/ISOM.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / ISOM: how StarCraft&#x27;s isometric terrain works, and how PyTILE could edit it</div>
+<h1 id="isom-how-starcrafts-isometric-terrain-works-and-how-pytile-could-edit-it">ISOM: how StarCraft's isometric terrain works, and how PyTILE could edit it</h1>
+<p>This report explains ISOM (&quot;isometric&quot;) terrain. It is based on Chkdraft's implementation (<code>Chkdraft/src/mapping_core/</code>) and on an audit of all 8 vanilla tilesets and their <code>-nc</code> twins (<a href="../research/Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>). It then maps those findings onto PyMS's tileset format, and recommends how PyTILE could give these values a proper editor.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-overview">1. Overview</a></li><li><a href="#2-the-chk-isom-section">2. The CHK <code>ISOM</code> section</a></li><li><a href="#3-cv5-fields-as-isom-uses-them">3. CV5 fields as ISOM uses them</a></li><li><a href="#4-hardcoded-tables-not-stored-in-the-tileset">4. Hardcoded tables (not stored in the tileset)</a></li><li><a href="#5-tables-derived-from-cv5-at-load-tilesloadisom-mcsccpp1916-1952">5. Tables derived from CV5 at load (<code>Tiles::loadIsom</code>, <code>mc/sc.cpp:1916-1952</code>)</a></li><li><a href="#6-algorithms">6. Algorithms</a></li><li><a href="#7-chkdrafts-isom-ui-for-reference">7. Chkdraft's ISOM UI (for reference)</a></li><li><a href="#8-current-state-in-pyms">8. Current state in PyMS</a></li><li><a href="#9-recommendations-an-isom-editor-for-pytile">9. Recommendations: an ISOM editor for PyTILE</a></li><li><a href="#appendix-audit-of-the-vanilla-tilesets">Appendix: audit of the vanilla tilesets</a></li></ul></nav>
+<p>Paths outside this repository are relative to a workspace that holds checkouts of <code>Chkdraft/</code> and <code>PyMS/</code>:</p>
+<ul>
+<li><code>Chkdraft/src/mapping_core/</code> is shortened to <code>mc/</code>.</li>
+<li><code>PyMS/PyMS/</code> is shortened to <code>pyms/</code>.</li>
+</ul>
+<p>Related documents:</p>
+<ul>
+<li><a href="glossary.html">glossary.md</a>: the settled terrain and tileset vocabulary, ISOM included. This report uses its terms; the glossary's &quot;Renamed from&quot; index maps older names to them.</li>
+<li><a href="../explainers/ISOM.html">ISOM.html</a>: interactive explainer of the same material, driven by real Twilight data.</li>
+<li><a href="../plans/Tileset-FileFormat-Changes.html">Tileset-FileFormat-Changes.md</a>: the FileFormats part of §9, expanded with later findings.</li>
+<li><a href="../plans/PyTILE-Redesign.html">PyTILE-Redesign.md</a>: the PyTILE part of §9, plus a plan for a new editor built from scratch.</li>
+<li><a href="../research/Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>: what holds across all vanilla tilesets (formerly this report's appendix).</li>
+<li><a href="../research/ISOM-Reachability.html">ISOM-Reachability.md</a>: which tile pairs painting can produce, and the tile pairs that need a third brush.</li>
+<li><a href="../research/Brush-Sample-Layouts.html">Brush-Sample-Layouts.md</a>: the smallest maps that show every tile pair of each brush, and how they were found.</li>
+<li><a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a>: ScmDraft 2's ISOM code compared with Chkdraft's. Chkdraft's is a port of it, and the tables are identical.</li>
+<li><a href="../research/remove-hardcoding.html">remove-hardcoding.md</a>: which hardcoded terrain tables can be derived from the tileset files, including the full adjacency map (<code>terrainTypeMap</code>).</li>
+</ul>
+<hr />
+<h2 id="1-overview">1. Overview</h2>
+<p>A StarCraft map stores terrain twice:</p>
+<ul>
+<li><strong>TILE / MTXM</strong>: one 16-bit value per 32×32 map tile, <code>group_index * 16 + megatile_slot</code> (CV5 group and slot). This is what the game renders.</li>
+<li><strong>ISOM section</strong>: a grid of <em>diamonds</em>. Each diamond is 128×64 px and covers four map tiles' worth of area in a diamond pattern. Each diamond holds an <strong>ISOM value</strong>. Map editors (StarEdit, SCMDraft, Chkdraft) let users paint ISOM diamonds, and then derive TILE/MTXM from the diamonds using data in the tileset's CV5.</li>
+</ul>
+<p>The ISOM data model has five parts:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Where it lives</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terrain type</strong></td>
+<td>CV5 word 0 (PyMS <code>type</code>)</td>
+<td>Which terrain a CV5 group belongs to. Either a <em>brush</em> (Dirt, High Dirt, Water…) or a <em>transition</em> between two brushes (the <code>Dirt / High Dirt</code> cliff transition, the <code>Water / Dirt</code> shore…).</td>
+</tr>
+<tr>
+<td><strong>Links</strong></td>
+<td>CV5 words 2–5 (PyMS <code>edge_left/up/right/down</code>)</td>
+<td>One value per link side. They let the editor find the CV5 group that fits a given combination of quadrants.</td>
+</tr>
+<tr>
+<td><strong>Stack connectors</strong></td>
+<td>CV5 words 7 and 9 (PyMS <code>piece_up/down</code>)</td>
+<td>Stack top and stack bottom. Words 6 and 8 (<code>piece_left/right</code>), the left stack word and right stack word, are unused. They chain CV5 groups vertically into stacks, such as the face rows of a cliff transition.</td>
+</tr>
+<tr>
+<td><strong>isomLinks table</strong></td>
+<td>Derived at load time from CV5 plus hardcoded tables</td>
+<td>One isomLinks row per ISOM value. Each isomLinks row says which terrain type it is and which two links each quadrant has.</td>
+</tr>
+<tr>
+<td><strong>Terrain-type table</strong> and <strong>adjacency map</strong></td>
+<td>Hardcoded in the editor; <em>not in any tileset file</em></td>
+<td>Per tileset kind: brush names, the ISOM value for each terrain type, LinkIds, and which terrain types may border which (the adjacency map).</td>
+</tr>
+</tbody>
+</table></div>
+<p>The game itself never reads the ISOM section; it only uses TILE/MTXM. ISOM is purely an editor construct. It is saved in the CHK so editors can keep editing the terrain isometrically.</p>
+<hr />
+<h2 id="2-the-chk-isom-section">2. The CHK <code>ISOM</code> section</h2>
+<h3 id="size-and-indexing">Size and indexing</h3>
+<ul>
+<li><code>isomWidth = tileWidth/2 + 1</code>, <code>isomHeight = tileHeight + 1</code>. The section is <code>isomWidth * isomHeight</code> <em>rects</em> (Chkdraft's <code>IsomRect</code>) of 8 bytes each (<code>mc/chk.h:1477-1479</code>, <code>mc/chk.h:2075-2076</code>).</li>
+<li>Index: <code>y * isomWidth + x</code>.</li>
+<li>Rect <code>(x, y)</code> covers the tile pair at map tiles <code>(2x, y)</code> and <code>(2x+1, y)</code>, a 64×32 px area.</li>
+<li>The extra last column and map row of rects never produce map tiles (<code>mc/scenario.cpp:457</code>).</li>
+<li>Chkdraft pads a short ISOM section with zeros on load and never rebuilds it.</li>
+</ul>
+<h3 id="isomrect">IsomRect</h3>
+<pre><code class="language-cpp">// mc/chk.h:157-313
+struct IsomRect {
+    uint16_t left, top, right, bottom;
+    enum EditorFlag { Modified = 0x0001, Visited = 0x8000, ClearAll = 0x7FFE };
+};
+</code></pre>
+<p>Each of the four <code>uint16_t</code> rect sides is laid out as:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bits</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>The Modified editor flag (<code>Modified</code>). Scratch state for painting; cleared before saving (<code>mc/scenario.cpp:4312</code>).</td>
+</tr>
+<tr>
+<td>1–3</td>
+<td>Quadrant flags (<code>EdgeFlags</code>): which quadrant of which diamond wrote this rect side, and which of that quadrant's two links it refers to (<code>mc/sc.h:3023-3037</code>).</td>
+</tr>
+<tr>
+<td>4–14</td>
+<td>The <strong>ISOM value</strong>, the index of an isomLinks row.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>The Visited editor flag (<code>Visited</code>), only on the right rect side. Diamond <code>(x, y)</code> stores its Visited editor flag in <code>rect(x, y).right</code>, but that rect side belongs to the lower-right neighbouring diamond <code>(x+1, y+1)</code>, so rewriting that diamond clears the flag (§6).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quadrant flags values (<code>EdgeFlags</code>): <code>TopLeft_Right=0x0, TopLeft_Bottom=0x2, TopRight_Left=0x4, TopRight_Bottom=0x6, BottomRight_Left=0x8, BottomRight_Top=0xA, BottomLeft_Top=0xC, BottomLeft_Right=0xE</code>.</p>
+<h3 id="diamonds-and-rects">Diamonds and rects</h3>
+<ul>
+<li>A diamond <code>(x, y)</code> is only valid when <code>(x + y)</code> is even. Its centre is at pixel <code>(64x, 32y)</code> (<code>mc/chk.h:180-227</code>).</li>
+<li>It overlaps four rects, one per quadrant:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Diamond quadrant</th>
+<th>Rect</th>
+<th>Rect sides it writes (<code>ProjectedQuadrant</code>, <code>mc/sc.h:3048-3055</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NW quadrant (<code>TopLeft</code>)</td>
+<td><code>(x-1, y-1)</code></td>
+<td>right, bottom</td>
+</tr>
+<tr>
+<td>NE quadrant (<code>TopRight</code>)</td>
+<td><code>(x, y-1)</code></td>
+<td>left, bottom</td>
+</tr>
+<tr>
+<td>SE quadrant (<code>BottomRight</code>)</td>
+<td><code>(x, y)</code></td>
+<td>left, top</td>
+</tr>
+<tr>
+<td>SW quadrant (<code>BottomLeft</code>)</td>
+<td><code>(x-1, y)</code></td>
+<td>top, right</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each rect is therefore split by a slanted line between two diamonds:</p>
+<pre><code> rect (x,y) with x+y even  &quot;/&quot;         rect (x,y) with x+y odd  &quot;\&quot;
+ +---------------+                     +---------------+
+ | left,top    / |                     | \    top,right|
+ |           /   |                     |   \           |
+ |         /     |                     |     \         |
+ |   / right,bot |                     | left,bot  \   |
+ +---------------+                     +---------------+
+ left,top  = diamond (x,y)     SE quadrant   top,right = diamond (x+1,y) SW quadrant
+ right,bot = diamond (x+1,y+1) NW quadrant   left,bot  = diamond (x,y+1) NE quadrant
+</code></pre>
+<ul>
+<li>The four <em>rect sides</em> of a rect are its four outer borders. The slanted line splits the rect into two quadrants of two different diamonds, and each quadrant writes the two rect sides it touches. Those rect sides lie on arms of the cross through that diamond's centre, so the two rect sides that share a border line, one in each neighbouring rect, are written by the same diamond (two of its neighbouring quadrants). Their links do not always match across the border: on the corner tile pairs of a cliff transition the two quadrants use different hard links.</li>
+<li>To turn a rect's four rect sides into four <strong>links</strong>, look up <code>isomLinks[value &gt;&gt; 4]</code> and use the quadrant flags (<code>EdgeFlags</code>) to pick one of the eight links stored in that isomLinks row (<code>ShapeLinks::getEdgeLink</code>, <code>mc/sc.h:3102-3113</code>).</li>
+<li>Those four links are exactly what a CV5 group's four links must equal. This is the core idea of ISOM: <strong>a CV5 group describes one rect (one tile pair) by the links of the two diamonds that meet in it.</strong></li>
+<li>A diamond's own ISOM value is read from <code>rect(x, y).left &gt;&gt; 4</code> (<code>getCentralIsomValue</code>, <code>mc/scenario.h:682</code>).</li>
+</ul>
+<hr />
+<h2 id="3-cv5-fields-as-isom-uses-them">3. CV5 fields as ISOM uses them</h2>
+<p>Chkdraft's view of a CV5 group (<code>mc/sc.h:2953-2988</code>) next to PyMS's names (<code>pyms/FileFormats/Tileset/CV5.py:36-200</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Chkdraft</th>
+<th>PyMS (terrain / doodad property)</th>
+<th>ISOM meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>terrainType</code></td>
+<td><code>type</code></td>
+<td>Terrain type: index into the tileset's terrain-type table. 0 = not part of ISOM (not necessarily empty: CV5 group 1 is the creep group in every tileset, and some tilesets have direct tiles), 1 = doodad.</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>flags</code></td>
+<td><code>flags</code></td>
+<td>Group flags. Not used by ISOM.</td>
+</tr>
+<tr>
+<td>2–5</td>
+<td><code>links.left/top/right/bottom</code> (<code>enum class Link</code>)</td>
+<td><code>basic_edge_left/up/right/down</code></td>
+<td>Links, see below.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>stackConnections.left</code></td>
+<td><code>basic_piece_left</code></td>
+<td>Left stack word. <strong>Unused</strong> (always 0 in every vanilla tileset).</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>stackConnections.top</code></td>
+<td><code>basic_piece_up</code></td>
+<td>Stack top. 0 = nothing stacked above. Otherwise it must equal the stack bottom of the CV5 group above.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>stackConnections.right</code></td>
+<td><code>basic_piece_right</code></td>
+<td>Right stack word. <strong>Unused</strong> (always 0 in every vanilla tileset).</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>stackConnections.bottom</code></td>
+<td><code>basic_piece_down</code></td>
+<td>Stack bottom: the stack connector to the CV5 group below (0 = none).</td>
+</tr>
+<tr>
+<td>10–25</td>
+<td><code>megaTileIndex[16]</code></td>
+<td><code>megatile_ids</code></td>
+<td>The 16 slots: common slots, a null tile gap, then rare slots. The null tile (megatile 0) is also a real, all-black megatile (see §3).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="links-mcsch2892-2909">Links (<code>mc/sc.h:2892-2909</code>)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>None</td>
+<td>No link</td>
+</tr>
+<tr>
+<td>1–48</td>
+<td>soft links</td>
+<td>Names the terrain on that link side. Soft links match each other regardless of exact value during shape detection, and can match across terrain types.</td>
+</tr>
+<tr>
+<td>49</td>
+<td>BL</td>
+<td>bottom-left (hard)</td>
+</tr>
+<tr>
+<td>50</td>
+<td>TR</td>
+<td>top-right (hard)</td>
+</tr>
+<tr>
+<td>51</td>
+<td>BR</td>
+<td>bottom-right (hard)</td>
+</tr>
+<tr>
+<td>52</td>
+<td>TL</td>
+<td>top-left (hard)</td>
+</tr>
+<tr>
+<td>53</td>
+<td>FR</td>
+<td>far-right (hard)</td>
+</tr>
+<tr>
+<td>54</td>
+<td>FL</td>
+<td>far-left (hard)</td>
+</tr>
+<tr>
+<td>55</td>
+<td>LH</td>
+<td>left-hand (hard)</td>
+</tr>
+<tr>
+<td>56</td>
+<td>RH</td>
+<td>right-hand (hard)</td>
+</tr>
+</tbody>
+</table></div>
+<p>What the mix of soft and hard links says about a CV5 group (<code>mc/sc.h:2935-2945</code>):</p>
+<ul>
+<li><strong>All soft links</strong> (typically all four equal): a brush's tile pair. In vanilla Desert, Dirt (terrain type 2) uses link 1 on all link sides, Tar (terrain type 5) uses 5, Rocky Ground (terrain type 15) uses 11, and so on.</li>
+<li><strong>A mix of soft and hard links</strong>: a <em>shape group</em>, which fills <em>shape quadrants</em> of a transition's shapes. The hard links say which part of the shape it is.</li>
+<li><strong>All hard links</strong>: a <em>junction</em>. Excluded from shape detection, but still reachable through the link key (§5).</li>
+</ul>
+<h3 id="other-cv5-conventions">Other CV5 conventions</h3>
+<p><strong>Tile pairs.</strong> CV5 groups come in tile pairs:</p>
+<ul>
+<li>ISOM only reads the <em>left half</em>, the even CV5 group (<code>mc/sc.cpp:1812</code>, <code>1922</code>).</li>
+<li>The right half, CV5 group <code>g+1</code>, provides the right map tile of the rect (<code>mc/scenario.cpp:497-498</code>): left map tile = <code>16*g + sub</code>, right map tile = <code>16*(g+1) + sub</code>.</li>
+<li>In every vanilla tileset, the two halves of each tile pair have identical terrain type, links and stack connectors, and the same pattern of null tiles.</li>
+<li>Group flags are <em>not</em> guaranteed to match. Installation CV5 groups 240/241 differ only in group flags: <code>0x0281</code> on the left, <code>0x8281</code> (special placeable group flag) on the right. Group flags are per CV5 group, so an editor must keep them per half.</li>
+</ul>
+<p><strong>Slots.</strong></p>
+<ul>
+<li><code>IsomCache::getRandomSubtile</code> (<code>mc/chk.h:2107-2122</code>) counts the common slots up to the first null tile (<code>0</code>), then the rare slots after that gap.</li>
+<li>It picks a rare slot with a 1-in-20 chance, otherwise a common one.</li>
+<li>If there are no common slots at all, it falls back to slot 0.</li>
+<li><strong>The null tile is a real megatile.</strong> Megatile 0 is all black, and a null tile in a slot both ends the common slots and is drawn if chosen. Space Platform's Space brush (CV5 group 2) has all 16 slots set to 0: that is how empty space is drawn. An editor must not treat the null tile as absent when it is the CV5 group's intended picture.</li>
+<li>Every stack row of a stack uses the same slot number (§6), so stacked CV5 groups should keep their slots in the same order. Badlands has 24 <code>Dirt / Grass</code> stack connector joins between a 3-slot and a 5-slot CV5 group. About 600 painting runs never produced a blank map tile from this, but it is worth a warning in a slot editor.</li>
+</ul>
+<p><strong>Group cap.</strong></p>
+<ul>
+<li><code>generateIsomLinks</code> only considers the first 1024 CV5 groups (<code>Cv5Dat::MaxTileGroups</code>, <code>mc/sc.h:4020</code>).</li>
+<li>In every vanilla tileset, terrain CV5 groups (all but doodads) sit below 1024 and doodads start at exactly CV5 group 1024.</li>
+<li>PyMS allows up to 4096 CV5 groups (<code>CV5.MAX_ID = 4095</code>).</li>
+</ul>
+<p><strong>Encoding limits.</strong> Links and terrain types are packed into <strong>6-bit</strong> link key fields (§5), so values must be ≤ 63 for lookups to work.</p>
+<hr />
+<h2 id="4-hardcoded-tables-not-stored-in-the-tileset">4. Hardcoded tables (not stored in the tileset)</h2>
+<h3 id="terraintypeinfo-mcsch3348-3355">TerrainTypeInfo (<code>mc/sc.h:3348-3355</code>)</h3>
+<pre><code class="language-cpp">struct TerrainTypeInfo {
+    uint16_t index;          // == CV5 terrainType
+    uint16_t isomValue;      // value written to ISOM, and the isomLinks row it indexes
+    int16_t  brushSortOrder; // &gt;= 0 means user-visible brush
+    LinkId   linkId;         // cross-type matching id for solid brushes
+    std::string_view name;
+};
+</code></pre>
+<p>Each tileset kind has a terrain-type table, an array indexed by terrain type (<code>mc/sc.h:3357-3840</code>). With <code>N</code> entries:</p>
+<ul>
+<li><strong>Terrain types <code>1..N/2</code> are brushes.</strong> Each has a name, its own single ISOM value, a brush sort order and a <code>LinkId</code>.</li>
+<li><strong>Terrain types <code>&gt; N/2</code> are transitions.</strong> Their <code>isomValue</code> is the <em>first of 14 consecutive isomLinks rows</em>, one per shape.</li>
+<li>Entry 0's <code>isomValue</code> is where a search that starts at terrain type 0 begins. That search runs to the end of the table (§6). Terrain type <code>N/2+1</code> has <code>isomValue = 0</code>.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>N</th>
+<th>Brushes (terrain type → ISOM value)</th>
+<th>Transitions (terrain type → first ISOM value)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands (<code>sc.h:3359</code>)</td>
+<td>36</td>
+<td>Dirt 2→1, High Dirt 3→2, Mud 4→9, Water 5→3, Grass 6→4, High Grass 7→7, Asphalt 14→5, Rocky Ground 15→6, Structure 18→8</td>
+<td>20→41, 21→69, 22→111, 27→83, 28→55, 31→97, 34→13, 35→27</td>
+</tr>
+<tr>
+<td>Space Platform (<code>sc.h:3420</code>)</td>
+<td>22</td>
+<td>Space 2→1, Platform 3→2, Plating 4→11, High Platform 5→4, High Plating 6→12, Solar Array 7→8, Low Platform 8→9, Rusty Pit 9→10, Elevated Catwalk 10→13, Dark Platform 11→14</td>
+<td>13→136, 14→94, 15→108, 16→52, 17→66, 18→80, 19→122, 20→24, 21→38</td>
+</tr>
+<tr>
+<td>Installation (<code>sc.h:3486</code>)</td>
+<td>16</td>
+<td>Substructure 2→1, Floor 3→2, Substructure Plating 4→4, Plating 5→5, Roof 6→3, Bottomless Pit 7→7, Substructure Panels 8→6</td>
+<td>10→50, 11→64, 12→22, 13→36, 14→78, 15→92</td>
+</tr>
+<tr>
+<td>Ashworld (<code>sc.h:3537</code>)</td>
+<td>18</td>
+<td>Dirt 2→2, Lava 3→3, High Dirt 4→5, High Lava 5→6, Shale 6→4, High Shale 7→7, Magma 8→1, Broken Rock 9→8</td>
+<td>11→55, 12→69, 13→83, 14→97, 15→111, 16→41, 17→27</td>
+</tr>
+<tr>
+<td>Jungle (<code>sc.h:3593</code>)</td>
+<td>36</td>
+<td>Dirt 2→1, High Dirt 3→2, Mud 4→13, Water 5→3, Jungle 8→4, Raised Jungle 9→5, High Jungle 10→9, Ruins 11→7, High Ruins 12→10, High Raised Jungle 13→11, Rocky Ground 15→6, Temple 16→8, High Temple 17→12</td>
+<td>22→171, 23→45, 24→115, 25→87, 26→129, 28→59, 29→73, 30→143, 32→101, 33→157, 34→17, 35→31</td>
+</tr>
+<tr>
+<td>Desert / Ice / Twilight (<code>sc.h:3674/3728/3782</code>)</td>
+<td>36</td>
+<td>Same indices and values as Jungle, with different names. Desert: Dirt, High Dirt, Dried Mud, Tar, Sand Dunes, Sandy Sunken Pit, High Sand Dunes, Crags, High Crags, High Sandy Sunken Pit, Rocky Ground, Compound, High Compound.</td>
+<td>Same as Jungle</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Default brushes: Badlands Dirt, Space Platform Platform, Installation Floor, Ashworld Dirt, Jungle Jungle, Desert Sand Dunes, Ice Snow, Twilight Dirt (<code>mc/sc.h:3836-3839</code>).</li>
+<li>Desert, Ice and Twilight carry <code>// TODO: Copy jungle &amp; update names?</code> and reuse Jungle's adjacency map.</li>
+<li>The vanilla CV5 files confirm the layout. In all 8 tilesets, each brush has exactly one tile pair, with four equal soft links. In the Jungle family (Jungle, Desert, Ice, Twilight), the transitions (terrain types 22–35) have between 28 and 88 CV5 groups each.</li>
+</ul>
+<h3 id="terrain-type-adjacency-map">Terrain-type adjacency map</h3>
+<p>This is the compressed <code>terrainTypeMap</code>, e.g. Badlands at <code>mc/sc.h:3398-3417</code>.</p>
+<ul>
+<li>Format: one list per terrain type, <code>type, neighbour, neighbour, …, 0</code>, ending with an extra <code>0</code>.</li>
+<li>Example: <code>5, 35, 0</code> means Water (terrain type 5) is only adjacent to terrain type 35, a transition. <code>35, 5, 2, 20, …, 0</code> means terrain type 35 touches Water, Dirt and other Dirt-based transitions.</li>
+<li>Reading these lists, Badlands' transitions <em>appear</em> to be: terrain type 34 = <code>Dirt / High Dirt</code>, 35 = <code>Water / Dirt</code>, 20 = <code>Dirt / Grass</code>, 27 = <code>Dirt / Asphalt</code>, 28 = <code>Dirt / Rocky Ground</code>, 21 = <code>High Dirt / High Grass</code>, 31 = <code>Asphalt / Structure</code>, 22 = <code>Dirt / Mud</code>. These names are inferred; they do not appear in the code.</li>
+<li>At load, <code>populateTerrainTypeMap</code> (<code>mc/sc.cpp:1762-1804</code>) expands this into the N×N first-step table by breadth-first search. <code>map[from*N + to]</code> is the <strong>first step</strong> on the shortest path from terrain type <code>from</code> to <code>to</code>. The propagation search uses this table (§6).</li>
+</ul>
+<h3 id="linkid-mcsch2912-2925">LinkId (<code>mc/sc.h:2912-2925</code>)</h3>
+<p>A LinkId is a single number per diamond quadrant, used when comparing a diamond with its neighbours:</p>
+<ul>
+<li><code>1..254</code> can match quadrants of other terrain types. Brushes take theirs from <code>TerrainTypeInfo.linkId</code>.</li>
+<li><code>TRBL_NW=255</code>, <code>TRBL_SE=256</code>, <code>TLBR_NE=257</code>, <code>TLBR_SW=258</code> only match within the <em>same</em> terrain type. They join a transition's shapes to each other.</li>
+</ul>
+<p>CV5 <em>links</em> and <em>LinkIds</em> are different numbering spaces. For example, Desert Dried Mud has brush link 15 but LinkId 4.</p>
+<h3 id="the-14-shape-templates-mcsch3161-3285">The 14 shape templates (<code>mc/sc.h:3161-3285</code>)</h3>
+<p>Every transition has exactly 14 shapes, in this order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Shape</th>
+<th>#</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>EdgeNorthWest</td>
+<td>7</td>
+<td>JutOutWest</td>
+</tr>
+<tr>
+<td>1</td>
+<td>EdgeNorthEast</td>
+<td>8</td>
+<td>JutInEast</td>
+</tr>
+<tr>
+<td>2</td>
+<td>EdgeSouthEast</td>
+<td>9</td>
+<td>JutInWest</td>
+</tr>
+<tr>
+<td>3</td>
+<td>EdgeSouthWest</td>
+<td>10</td>
+<td>JutInNorth</td>
+</tr>
+<tr>
+<td>4</td>
+<td>JutOutNorth</td>
+<td>11</td>
+<td>JutInSouth</td>
+</tr>
+<tr>
+<td>5</td>
+<td>JutOutEast</td>
+<td>12</td>
+<td>Horizontal</td>
+</tr>
+<tr>
+<td>6</td>
+<td>JutOutSouth</td>
+<td>13</td>
+<td>Vertical</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What a shape template specifies.</strong> For each of its four shape quadrants, a shape template gives:</p>
+<ul>
+<li>the hard links expected on each link side (unset link sides must be soft),</li>
+<li>an optional hardcoded LinkId (255–258),</li>
+<li><code>isStackTop</code>, which means only CV5 groups with stack top 0 (<code>stack.top == 0</code>) may fill this shape quadrant.</li>
+</ul>
+<p>For example, EdgeNorthWest:</p>
+<pre><code class="language-cpp">.setTopRight   ({right=BR, bottom=BR, linkId=TRBL_NW, isStackTop})
+.setBottomRight({left=BR,  top=BR})
+.setBottomLeft ({right=BR, bottom=FR, linkId=TRBL_NW, isStackTop})
+// TopLeft unset: an outside quadrant, filled from neighbours later
+</code></pre>
+<p><strong>Matching rule</strong> (<code>ShapeQuadrant::matches</code>, <code>mc/sc.h:3125-3133</code>):</p>
+<ul>
+<li>On every link side, the CV5 group's link equals the shape template's link, <strong>or</strong> both are soft (≤ 48).</li>
+<li>In addition, <code>noStackAbove || !isStackTop</code> must hold.</li>
+</ul>
+<p><strong>Customising.</strong> These shape templates, the terrain-type tables (<code>TerrainTypeInfo</code>) and the adjacency maps are what make vanilla tilesets paint correctly. A custom tileset must either reuse the same terrain-type numbering and shapes, or the editor's tables must change. No tileset file can express new brushes. Most of these tables can be derived from the CV5 instead; <a href="../research/remove-hardcoding.html">remove-hardcoding.md</a> shows how and what has to stay.</p>
+<p>ScmDraft is stricter. It hardcodes the whole isomLinks table, which matches the table built from the vanilla CV5s, and reads the CV5 only to look up CV5 groups. A custom CV5 that changes links, terrain types or shapes paints in Chkdraft but not in ScmDraft. To work in both editors, the table built from the CV5 must equal the vanilla one (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §3).</p>
+<hr />
+<h2 id="5-tables-derived-from-cv5-at-load-tilesloadisom-mcsccpp1916-1952">5. Tables derived from CV5 at load (<code>Tiles::loadIsom</code>, <code>mc/sc.cpp:1916-1952</code>)</h2>
+<h3 id="1-link-key">1. Link key</h3>
+<p>Every left half gets a group-side link key, and the link key maps to a list of CV5 group indices:</p>
+<pre><code class="language-cpp">hash = (((left &lt;&lt; 6 | top) &lt;&lt; 6 | right) &lt;&lt; 6 | bottom) &lt;&lt; 6;
+if (left &gt;= 48 || top &gt;= 48 || right &gt;= 48 || bottom &gt;= 48)
+    hash |= terrainType;
+</code></pre>
+<ul>
+<li>The list exists because stack variants share a link key.</li>
+<li><code>IsomRect::getHash</code> (<code>mc/chk.h:259-277</code>) builds the rect-side link key the same way from a rect's four links. It ORs in the terrain type of the last rect side whose link is hard.</li>
+<li>Note the slight mismatch: the group-side link key uses <code>&gt;= 48</code> and the rect-side link key uses <code>&gt; 48</code>. A CV5 group whose only &quot;high&quot; link is soft link 48 gets the terrain type mixed into its link key, but a rect with those links does not, so that CV5 group can never be found.</li>
+<li><strong><code>&gt; 48</code> is the correct threshold.</strong> The vanilla data puts the hard links at exactly 49–56 (one value per hard link, used by every tileset), soft links never go above 37, and Chkdraft's own <code>SoftLinks = 48</code> marks 48 as the last soft value. So the group-side link key's <code>&gt;= 48</code> is the off-by-one, and the fix belongs there (<code>left &gt; 48 || …</code>). ScmDraft's rect-side <code>MakeHash</code> has the same off-by-one (<code>&lt; 0x30</code> → skip, i.e. <code>&gt;= 48</code>), and the Chkdraft author also considers it an off-by-one carried over from StarEdit or ScmDraft. No vanilla group uses link 48, so the two thresholds give identical link keys on vanilla data, and a port should use <code>&gt; 48</code> for both link keys (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §4).</li>
+</ul>
+<h3 id="2-generateisomlinks-mcsccpp1806-1914">2. <code>generateIsomLinks</code> (<code>mc/sc.cpp:1806-1914</code>)</h3>
+<p>This builds the <strong>isomLinks table</strong>. Each isomLinks row is a <code>ShapeLinks</code> (<code>mc/sc.h:3060-3114</code>): a terrain type plus, per quadrant, two links and a LinkId.</p>
+<p><strong>Brushes.</strong></p>
+<ul>
+<li>Pad the table with pad isomLinks rows up to the brush's <code>isomValue</code>.</li>
+<li>Take the <em>first</em> CV5 group of that terrain type and write one solid isomLinks row. Every quadrant gets that CV5 group's links (NW quadrant {right, bottom}, NE quadrant {left, bottom}, SE quadrant {left, top}, SW quadrant {top, right}) and the brush's LinkId.</li>
+</ul>
+<p><strong>Transitions.</strong> For each one, append 14 shape isomLinks rows with the transition's terrain type. Then, for every shape group of that terrain type, test each shape quadrant:</p>
+<ul>
+<li>On a match, copy the CV5 group's two relevant links into that isomLinks row's quadrant.</li>
+<li>Record the CV5 group index (<code>ShapeTileGroup</code>). If several CV5 groups match, the last one wins.</li>
+</ul>
+<p><strong>Post-passes</strong> (<code>mc/sc.cpp:4369-4504</code>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>populateJutInEastWest</code></td>
+<td>If no CV5 group fills the JutInEast/JutInWest shape quadrants that use RH and LH links, they become borrowed quadrants and take links from EdgeNE/EdgeSE and EdgeNW/EdgeSW. FlatNoFlanks transitions such as <code>Dirt / Rocky Ground</code> rely on this.</td>
+</tr>
+<tr>
+<td><code>populateEmptyQuadrantLinks</code></td>
+<td>Fill outside quadrants, which a shape leaves unset (e.g. in Edge and JutOut shapes), from adjacent links.</td>
+</tr>
+<tr>
+<td><code>populateHardcodedLinkIds</code></td>
+<td>Copy the shape template LinkIds that are ≥ 255.</td>
+</tr>
+<tr>
+<td><code>populateLinkIdsToSolidBrushes</code></td>
+<td>Find the <strong>outer brush</strong>, whose brush link equals the left link of the EdgeNW NE shape quadrant, and the <strong>inner brush</strong>, whose brush link equals the right link of the EdgeNW SE shape quadrant. Write their LinkIds into the shape quadrants that lie wholly in the outer or the inner brush. <strong>This is how a transition learns which two brushes it joins. It is inferred entirely from the CV5 links.</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="3-brush-list">3. Brush list</h3>
+<p>Brushes are the terrain-type table entries with <code>brushSortOrder &gt;= 0</code>, sorted by it.</p>
+<h3 id="crash-risks-in-chkdraft">Crash risks in Chkdraft</h3>
+<p>Chkdraft assumes vanilla-shaped data:</p>
+<ul>
+<li><code>terrainTypeTileGroups[brush][0]</code> is read without checking that the brush has any CV5 groups.</li>
+<li><code>shapeTileGroups[...]</code> may still be <code>0xFFFF</code> for an unfilled quadrant, and is then used as a CV5 index.</li>
+</ul>
+<p>A PyMS port should report both cases instead of crashing. They are also the most likely mistakes in a custom tileset (see §9d).</p>
+<hr />
+<h2 id="6-algorithms">6. Algorithms</h2>
+<h3 id="painting-a-brush-scenarioplaceisomterrain-mcscenariocpp4231-4270">Painting a brush (<code>Scenario::placeIsomTerrain</code>, <code>mc/scenario.cpp:4231-4270</code>)</h3>
+<ol>
+<li>Reject the paint if the brush's ISOM value is 0 or out of range, the diamond is invalid, or the isomLinks row's terrain type is 0.</li>
+<li>For each diamond in the brush footprint (<code>x+ox-oy, y+ox+oy</code>, a rotated square), call <code>setDiamondIsomValues</code>. This writes <code>(value &lt;&lt; 4) | edgeFlags</code> into the two rect sides of each of the four rects and sets the Modified editor flag (<code>mc/scenario.cpp:7902-7920</code>).</li>
+<li>Queue the neighbouring diamonds of the footprint's outermost diamonds that need an update: in bounds, not Modified, ISOM value ≠ 0.</li>
+<li>Run <code>radiallyUpdateTerrain</code>.</li>
+</ol>
+<p>The Chkdraft UI always paints with brush size 1 (<code>Chkdraft/src/chkdraft/mapping/clipboard.cpp:175</code>).</p>
+<h3 id="propagation-mcscenariocpp7923-8026">Propagation (<code>mc/scenario.cpp:7923-8026</code>)</h3>
+<p><code>radiallyUpdateTerrain</code> is a breadth-first search. For each queued, unvisited diamond:</p>
+<ul>
+<li>set its Visited editor flag,</li>
+<li>compute <code>findBestMatchIsomValue</code>,</li>
+<li>if that returns a new ISOM value, write it and queue its eligible neighbouring diamonds. A best match of isomLinks row 0 means &quot;no match&quot;: nothing is written, but the neighbouring diamonds are still queued.</li>
+</ul>
+<p><strong>Revisits.</strong> The Visited editor flag is not permanent. A diamond's Visited editor flag is bit 15 of <code>rect(x, y).right</code>, which belongs to the lower-right neighbouring diamond's NW quadrant. Writing an ISOM value replaces the whole rect side word, so rewriting <code>(x+1, y+1)</code> clears the flag on <code>(x, y)</code>, and <code>(x, y)</code> is processed again if it is queued again. In the JS port this happens in about 20–28% of random paints. A port must keep this behaviour to match Chkdraft and ScmDraft (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §5).</p>
+<p><strong><code>loadNeighborInfo</code></strong></p>
+<ul>
+<li>For each neighbouring diamond (UL, UR, LR, LL), record its ISOM value, its Modified editor flag, and the LinkId of its <em>opposite</em> quadrant.</li>
+<li>Track <code>maxModifiedOfFour</code>, the highest terrain type among modified neighbouring diamonds.</li>
+</ul>
+<p><strong><code>countNeighborMatches(row)</code></strong></p>
+<ul>
+<li>For each quadrant, the neighbouring diamond's LinkId must equal the isomLinks row's LinkId. LinkIds ≥ 255 additionally require the same terrain type.</li>
+<li>A mismatch with an already-Modified neighbouring diamond disqualifies the isomLinks row (score 0). Otherwise the score counts the matches.</li>
+</ul>
+<p><strong><code>findBestMatchIsomValue</code></strong> scans for the highest score. Strict <code>&gt;</code> means the earliest isomLinks row wins ties. It runs three propagation scans:</p>
+<ol>
+<li>Starting at the first-step table entry <code>terrainTypeMap[maxModifiedOfFour][prevType]</code>, the first step from the painted terrain type toward the old terrain type.</li>
+<li>Starting at <code>maxModifiedOfFour</code>.</li>
+<li>Starting at terrain type <code>N/2+1</code>, which effectively scans isomLinks row 0 and every solid isomLinks row.</li>
+</ol>
+<p><strong>Scan range.</strong> Each propagation scan normally stops at the first isomLinks row of a different terrain type. There are two exceptions:</p>
+<ul>
+<li>The third propagation scan also continues through lower terrain types.</li>
+<li>A propagation scan that starts at terrain type 0 runs from <code>types[0].isomValue</code> to the end of the table. This happens in the first propagation scan when <code>terrainTypeMap[maxModified][prevType]</code> is 0 (e.g. the previous ISOM value is a pad isomLinks row), and in the second propagation scan when no modified neighbouring diamond has a nonzero terrain type.</li>
+</ul>
+<p><strong>Result.</strong> If the best isomLinks row equals the current ISOM value, propagation stops at this diamond.</p>
+<h3 id="tile-conversion-updatetilefromisom-mcscenariocpp454-560">Tile conversion (<code>updateTileFromIsom</code>, <code>mc/scenario.cpp:454-560</code>)</h3>
+<p>This runs for every changed rect whose left or right rect side has the Modified editor flag (<code>updateTilesFromIsom</code>, <code>mc/scenario.cpp:4301-4317</code>).</p>
+<ol>
+<li>Build the rect-side link key from the rect's four links with <code>IsomRect::getHash</code>, then look the link key up in <code>hashToTileGroup</code>.</li>
+<li>If there is no match (a hole), write map tile 0 for both map tiles.</li>
+<li>Of the candidates, take the first, or the stack variant whose stack top equals the stack bottom of the CV5 group in the map row above.</li>
+<li>Pick a slot (from the common slots or the rare slots, see §3). Write <code>16*g+sub</code> and <code>16*(g+1)+sub</code>.</li>
+<li>Walk <em>up</em> while each CV5 group's stack top equals the stack bottom of the CV5 group above it, then re-apply the same slot at the stack's top.</li>
+<li>Walk <em>down</em>. Where the stack breaks, recompute that rect's link key and choose the stack variant whose stack top matches. The whole stack (e.g. the face rows of a cliff) uses one consistent slot.</li>
+</ol>
+<h3 id="other-operations">Other operations</h3>
+<ul>
+<li><strong>New map</strong> (<code>mc/scenario.cpp:591-613</code>): every rect side becomes <code>(brushValue &lt;&lt; 4) | Modified</code>, then tile conversion runs on every rect. The quadrant flags are 0 on all four rect sides, so the raw words differ from what painting writes, although the links resolve the same way for a brush.</li>
+<li><strong>Resize</strong> (<code>mc/scenario.cpp:4272-4506</code>, <code>chkdraft/ui/main_windows/gui_map.cpp:309-366</code>):
+<ul>
+<li>fill with a brush,</li>
+<li>copy the old rect grid at an offset,</li>
+<li>extend diamonds that straddle the border,</li>
+<li>optionally run propagation along the border (Chkdraft's UI always passes <code>fixBorders = false</code>),</li>
+<li>regenerate map tiles. A typo in Chkdraft's final marking loop regenerates the whole map, but <code>GuiMap::setDimensions</code> then copies the old map tiles back over the kept area. ScmDraft only regenerates the new area and the border.</li>
+</ul>
+</li>
+<li><strong>No inverse.</strong> Nothing rebuilds the ISOM section from TILE/MTXM. Maps whose ISOM section is absent or garbage can't be edited isometrically in Chkdraft.</li>
+</ul>
+<hr />
+<h2 id="7-chkdrafts-isom-ui-for-reference">7. Chkdraft's ISOM UI (for reference)</h2>
+<ul>
+<li><strong>Terrain palette.</strong> A tree of brushes (<code>Chkdraft/src/chkdraft/ui/chkd_controls/isom_tree.cpp:15-25</code>), with the &quot;Isometrical&quot; terrain mode (<code>chkdraft/ui/main_windows/main_toolbar.cpp:94</code>).</li>
+<li><strong>Painting.</strong> Click or drag to paint diamonds at brush size 1, with a red diamond outline as the cursor preview.</li>
+<li><strong>Brush pickers.</strong> The New Map, Dimensions and Map Properties dialogs have brush pickers built from <code>tileset.brushes</code>.</li>
+<li><strong>Debug overlay.</strong> &quot;Display ISOM values&quot; (<code>ID_TERRAIN_DISPLAYISOMVALUES</code>) draws each rect's four ISOM values (<code>(v &amp; 0x7FF0) &gt;&gt; 4</code>) and the slanted lines that split the rects (<code>chkdraft/mapping/sc_gdi_graphics.cpp:652-700</code>).</li>
+</ul>
+<p>Chkdraft has no ISOM editor for tilesets. It only consumes the data.</p>
+<hr />
+<h2 id="8-current-state-in-pyms">8. Current state in PyMS</h2>
+<ul>
+<li><strong>No ISOM code anywhere.</strong> There is no <code>CHKSectionISOM</code> in <code>pyms/FileFormats/CHK/Sections/</code>; there are TILE, MTXM, DD2 and others.</li>
+<li><strong>CV5 model.</strong> <code>CV5Group</code> keeps the ISOM words as dual-purpose private fields: <code>_edge_left_or_overlay_id</code> … <code>_piece_down_or_unknown8</code> (<code>pyms/FileFormats/Tileset/CV5.py:39-46</code>). The public names are <code>basic_edge_*</code> / <code>basic_piece_*</code> (<code>CV5.py:89-143</code>).
+<ul>
+<li>&quot;edge&quot; is really <strong>links</strong>.</li>
+<li>&quot;piece&quot; is really the <strong>stack connectors</strong>, plus the unused left stack word and right stack word.</li>
+</ul>
+</li>
+<li><strong>Text format.</strong> <code>Serialize.py</code> exports them as <code>edge</code> / <code>piece</code> with <code>left/up/right/down</code> sub-keys (<code>pyms/FileFormats/Tileset/Serialize.py:141-152</code>). Copy-settings config has <code>edge_types</code> / <code>piece_types</code> (<code>pyms/PyTILE/Config.py:103-104</code>).</li>
+<li><strong>PyTILE UI.</strong>
+<ul>
+<li>&quot;Edge Types*&quot; and &quot;Piece Types*&quot; are raw integer entries (<code>pyms/PyTILE/PyTILE.py:346-359</code>), with the tooltip &quot;Unsure if StarEdit actually uses these&quot;.</li>
+<li>The tooltip of the <strong>Right</strong> Edge Types entry is a copy-paste error: it says &quot;to the left&quot;.</li>
+<li>The Piece Types description (&quot;0 can match any…&quot;) does not match what Chkdraft does with these words.</li>
+</ul>
+</li>
+<li><strong>Help docs.</strong> <code>Help/Programs/PyTILE/Tile_Groups.md</code> (Edge Types / Piece Types) and <code>Help/Files/Tilesets/CV5.md</code> both describe these fields as uncertain.</li>
+<li><strong>Terrain type.</strong> The Type entry's tooltip says &quot;0 for unused/unplaceable, 1 for doodads, 2+ for basic terrain and edges&quot;. Terrain type 0 is really &quot;not part of ISOM&quot;: CV5 group 1 is the creep group, and some tilesets have direct tiles. The tooltip also gives no names.</li>
+<li><strong>Tileset identity.</strong> <code>Tileset.cv5_path</code> is known, but nothing records a tileset's <em>tileset kind</em>. ISOM needs that to choose a terrain-type table and adjacency map.</li>
+</ul>
+<hr />
+<h2 id="9-recommendations-an-isom-editor-for-pytile">9. Recommendations: an ISOM editor for PyTILE</h2>
+<p>The aim is to turn the eight &quot;unknown&quot; words into named, validated, visual data. Raw values stay reachable, so unusual or modded tilesets lose nothing. The work is split into independent phases, each useful on its own.</p>
+<h3 id="9a-fileformats-layer-no-ui">9a. FileFormats layer (no UI)</h3>
+<p><strong>1. CV5 naming.</strong></p>
+<ul>
+<li>In <code>CV5Group</code>, add properties named for what the fields mean: <code>isom_link_left/top/right/bottom</code> and <code>stack_top</code> / <code>stack_bottom</code> (also keep the left stack word and right stack word as <code>stack_left</code> / <code>stack_right</code> for raw access).</li>
+<li>Decide whether to rename the existing <code>basic_edge_*</code> / <code>basic_piece_*</code> or replace them. Don't add parallel aliases (see the <em>no superfluous abstractions</em> rule).</li>
+<li>Keep the <code>Serialize</code> keys backward compatible on import: still accept <code>edge</code> / <code>piece</code> even if new exports use <code>links</code> / <code>stack</code>.</li>
+</ul>
+<p><strong>2. New module <code>pyms/FileFormats/Tileset/ISOM.py</code>.</strong> It must not import UIKit. It holds:</p>
+<ul>
+<li><code>ISOMLink</code> (0, soft 1–48, BL…RH) and <code>ISOMLinkId</code> (255–258) enums.</li>
+<li><code>TerrainTypeInfo</code> and the <strong>8 terrain-type tables</strong>: names, ISOM values, brush sort orders, LinkIds and compressed adjacency maps, copied from <code>mc/sc.h:3357-3840</code>. Write the tables out explicitly per tileset, following <em>explicit per-kind over generic</em>.</li>
+<li>The 14 shape templates (<code>mc/sc.h:3204-3285</code>).</li>
+<li>An <code>ISOMTables</code> class, loaded from a <code>CV5</code> plus a tileset kind. It ports <code>loadIsom</code> / <code>generateIsomLinks</code> and the post-passes, and exposes:
+<ul>
+<li>the isomLinks rows,</li>
+<li>the link key → CV5 groups map,</li>
+<li>for each transition, the CV5 group assigned to each shape quadrant <code>(shape, quadrant)</code>,</li>
+<li>the inferred outer and inner brush,</li>
+<li>a list of <strong>issues</strong> instead of crashes (see 9d).</li>
+</ul>
+</li>
+<li>Keep it read-only: it analyses the CV5 and never mutates it.</li>
+</ul>
+<p><strong>3. Tileset kind.</strong></p>
+<ul>
+<li>Infer it from the CV5 filename: <code>badlands</code>, <code>platform</code>, <code>install</code>, <code>ashworld</code>, <code>jungle</code>, <code>desert</code>, <code>ice</code>, <code>twilight</code>, plus <code>-nc</code> twins.</li>
+<li>Fall back to a per-file user choice, persisted in PyTILE's config and offered as a dropdown in the ISOM UI.</li>
+</ul>
+<p><strong>4. Later: <code>CHKSectionISOM</code>.</strong> Combine it with a port of painting, propagation and tile conversion (<code>updateTileFromIsom</code>). This enables a sandbox (9e), and later ISOM editing or validation in PyMS map tools.</p>
+<h3 id="9b-replace-the-edge-types--piece-types-panels-in-the-group-editor">9b. Replace the &quot;Edge Types&quot; / &quot;Piece Types&quot; panels in the group editor</h3>
+<p>In <code>PyTILE.py</code>, replace the two panels with an <strong>ISOM</strong> panel (or two clearly named ones). It contains:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terrain Type</strong></td>
+<td><code>UI.EntryDropDown</code> (dropdown plus raw entry). Entries: <code>0 – Not ISOM</code> (the creep group or direct tiles), <code>1 – Doodad</code>, then brush names, then <code>34 – Dirt / High Dirt</code>. The transition labels come from the inferred outer and inner brushes.</td>
+</tr>
+<tr>
+<td><strong>Links</strong> Left / Top / Right / Bottom</td>
+<td><code>EntryDropDown</code>s offering <code>None (0)</code>, <code>Soft n</code>, <code>BL (49)</code> … <code>RH (56)</code>, with tooltips explaining soft vs hard links. Keep raw entry for out-of-range values.</td>
+</tr>
+<tr>
+<td><strong>Stack connectors</strong> Top / Bottom</td>
+<td>Entries plus read-only text such as &quot;Stacks under: CV5 groups 38, 40&quot; / &quot;Stacks over: …&quot;, computed from CV5 groups whose stack bottom / stack top match.</td>
+</tr>
+<tr>
+<td>Left stack word, right stack word</td>
+<td>Shown as &quot;Unused (raw)&quot;. Could live in a collapsed Advanced section.</td>
+</tr>
+<tr>
+<td><strong>Tile pair</strong></td>
+<td>A label such as &quot;Left half; right half is CV5 group N+1&quot; or &quot;Right half; ISOM reads CV5 group N's settings&quot;. Warn if the two halves differ, and add an <strong>Apply to tile pair</strong> button. In vanilla, the two halves of a tile pair always share terrain type, links and stack connectors (group flags can differ), so editing only one half is a common mistake.</td>
+</tr>
+<tr>
+<td><strong>ISOM use</strong></td>
+<td>Read-only, from <code>ISOMTables</code>. Examples: &quot;Brush: Dirt (ISOM value 1)&quot;, &quot;Terrain type 34 · EdgeNW NE shape quadrant&quot;, &quot;Not placed by ISOM (link key unreachable)&quot;.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Other changes in the same pass:</p>
+<ul>
+<li>Update the Copy Group Settings categories and their config names.</li>
+<li>Fix the Right-tooltip typo.</li>
+<li>Rewrite <code>Help/Programs/PyTILE/Tile_Groups.md</code> and <code>Help/Files/Tilesets/CV5.md</code> from §3 of this report.</li>
+</ul>
+<h3 id="9c-isom-browser-dialog-new-pymspytileisombrowserpy">9c. ISOM Browser dialog (new <code>pyms/PyTILE/ISOMBrowser.py</code>)</h3>
+<p>Model it on <code>Placeability.py</code>, which already shows grids of <code>megatile_to_photo</code> images, each labelled with its CV5 group id, and double-click-to-pick through <code>TilePalette</code>.</p>
+<p><strong>Layout.</strong></p>
+<ul>
+<li><strong>Left:</strong> a list of terrain types for the tileset kind: brushes first in brush sort order, then transitions. Each list entry has an issue badge.</li>
+<li><strong>Right, for a brush:</strong> its tile pair (the first CV5 group of that terrain type), its ISOM value, its LinkId, and the transitions it borders. Those come from the adjacency map and the outer and inner brush inference.</li>
+<li><strong>Right, for a transition:</strong> a grid of the <strong>14 shapes</strong>. Each shape is drawn as a 2×2 square of tile pairs, one per shape quadrant, with the diamond outline overlaid.
+<ul>
+<li>Filled quadrants show the matched CV5 group's tile pair in its first slot, and its CV5 group number.</li>
+<li>Shape quadrants with no CV5 group are highlighted: red for an unfilled quadrant (the shape requires it), grey for one a post-pass fills (an outside quadrant or borrowed quadrant).</li>
+<li>Shape quadrants matched by several CV5 groups are marked as ambiguous.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Behaviour.</strong></p>
+<ul>
+<li>Double-clicking a shape quadrant selects that CV5 group in the main window. Shift+double-click could open a <code>TilePalette</code> to pick a CV5 group, and then copy the shape template's hard links onto it.</li>
+<li>Add a <strong>Stacks</strong> view: stacks of CV5 groups joined by stack connectors, drawn vertically, so the face rows of cliffs can be checked by eye.</li>
+<li>Open it from a new <strong>ISOM</strong> menu next to Group / MegaTile (<code>PyTILE.py:182-303</code>), with a toolbar button.</li>
+<li>Store window geometry in <code>PyTILEConfig</code> like the other dialogs.</li>
+</ul>
+<h3 id="9d-validation-report">9d. Validation report</h3>
+<p>Run <code>ISOMTables</code> and list issues in a <code>UI.ReportList</code>. Double-clicking an issue selects the offending CV5 group. Checks worth implementing (all come from §3–§6):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brushes and tile pairs</td>
+<td>A brush with no CV5 groups (Chkdraft would index an empty list). A tile pair whose halves differ in terrain type, links, stack connectors or null-tile pattern. Differing group flags are informational only: vanilla Installation has one such tile pair.</td>
+</tr>
+<tr>
+<td>Out-of-range values</td>
+<td>A CV5 group whose terrain type is not in the terrain-type table, or whose table entry has ISOM value 0. Links or terrain types &gt; 63, which break the 6-bit link key. A soft link of exactly 48 on a CV5 group with no hard links (unreachable in Chkdraft because of its <code>&gt;=48</code> / <code>&gt;48</code> link key mismatch, and treated as hard by ScmDraft).</td>
+</tr>
+<tr>
+<td>Transition shapes</td>
+<td>A transition with unfilled quadrants, especially in EdgeNW/NE/SE/SW, which the post-passes index unchecked. Several CV5 groups matching one shape quadrant (last wins). Outer or inner brush not detected, so propagation never joins the transition to its brushes.</td>
+</tr>
+<tr>
+<td>Link keys</td>
+<td>CV5 groups that share a link key and a stack top (only the first is reachable). CV5 groups whose four links never occur in a valid rect, i.e. no two adjacent diamonds' isomLinks rows produce them, so ISOM can never place them. This is informational: they may still be placed by hand or as &quot;rect&quot; terrain.</td>
+</tr>
+<tr>
+<td>Stacks</td>
+<td>A stack bottom with no CV5 group whose stack top matches. A non-zero stack top with no CV5 group above whose stack bottom matches it.</td>
+</tr>
+<tr>
+<td>Slots</td>
+<td>Rare slots with no common slots (slot 0 holds the null tile). Stacked CV5 groups whose slot counts differ, which can let the stack walk use a slot the other CV5 group doesn't have. Don't flag a CV5 group of all null tiles as empty: it may intentionally draw the null tile, like the Space brush.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="9e-isom-sandbox-stretch-goal">9e. ISOM sandbox (stretch goal)</h3>
+<p>A small scratch map inside PyTILE, about 16×16 map tiles. The user picks brushes from the tileset's brush list and paints diamonds. The ported painting, propagation and tile conversion then render the result live from the tileset's own megatiles.</p>
+<ul>
+<li>This is the only true end-to-end test that a tileset's ISOM data behaves in a map editor.</li>
+<li>It also makes link and stack connector edits immediately visible.</li>
+<li>An optional overlay mirrors Chkdraft's &quot;Display ISOM values&quot; debug view.</li>
+</ul>
+<h3 id="9f-open-questions">9f. Open questions</h3>
+<ul>
+<li><strong>Editable terrain-type tables?</strong> Mods with new terrain types would need custom terrain-type tables. StarEdit and Chkdraft hardcode them, so a custom table (e.g. a sidecar file per tileset) would only help editors that read it. Recommendation: hardcode the vanilla tables first, and design <code>ISOMTables</code> to accept a table object so this can be added later.</li>
+<li><strong>StarEdit parity.</strong> Chkdraft is the reference used here. Whether its output is byte-identical to StarEdit's was not verified. ScmDraft parity is mostly settled: Chkdraft's ISOM code is a port of ScmDraft's, and the isomLinks tables are identical (<a href="../research/ScmDraft-Comparison.html">ScmDraft-Comparison.md</a>).</li>
+</ul>
+<h3 id="testing">Testing</h3>
+<p><strong>Unit tests</strong> in <code>pyms/Tests/Tileset/test_isom.py</code>:</p>
+<ul>
+<li>Run <code>ISOMTables</code> over the vanilla CV5s in the folder of tileset files extracted from the game MPQs (<code>TILESET_DIR</code>).</li>
+<li>Assert that every brush and transition resolves with no issues.</li>
+<li>Check known assignments, e.g. that the isomLinks row count and specific shape quadrant → CV5 group entries match values dumped once from Chkdraft.</li>
+</ul>
+<p><strong>Sandbox tests</strong> (if the sandbox is built): paint a fixed brush sequence on a small map with a seeded RNG, and compare TILE output with a Chkdraft-generated fixture.</p>
+<p><strong>UITests</strong> in <code>pyms/UITests/PyTILE/</code>:</p>
+<ul>
+<li>Open the ISOM Browser and select a transition.</li>
+<li>Double-click a shape quadrant and check that the main window selection follows.</li>
+<li>Check that the group editor's dropdowns round-trip raw values.</li>
+</ul>
+<h3 id="suggested-order">Suggested order</h3>
+<ol>
+<li><strong>9a</strong>: <code>ISOM.py</code> with the tables and analysis, plus tests. Risk-free, and it is the source for everything else.</li>
+<li><strong>9b</strong>: named fields in the group editor, plus the Help rewrite. This gives the biggest usability gain for the smallest UI change.</li>
+<li><strong>9d</strong>: the validation report.</li>
+<li><strong>9c</strong>: the browser.</li>
+<li><strong>9e</strong>: the sandbox.</li>
+</ol>
+<hr />
+<h2 id="appendix-audit-of-the-vanilla-tilesets">Appendix: audit of the vanilla tilesets</h2>
+<p>Moved to <a href="../research/Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>.</p>
+
+<footer>Built from <code>docs/ISOM.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

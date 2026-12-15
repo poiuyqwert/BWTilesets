@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ISOM Shape Templates</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: selectors on top, the 14 shape cards in a grid, a sticky detail panel with the hard link legend on the right. */
+:root {
+  --bg: #e9ecf3; --panel: #ffffff; --panel2: #eef1f7; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --good: #2d8a3e; --bad: #c0392b; --outline: #b86a00;
+  /* hard link colours, after the cv5Dat.xlsx key */
+  --l49: #c9daf0; --l50: #f8d5bf; --l51: #d3e8c6; --l52: #fbe6a6; --l53: #f5f000; --l54: #ffb21a; --l55: #ff4a3d; --l56: #22b0ee;
+  --same: rgb(120 200 255 / .75); --badge-fg: #1a1d2b; --soft-bg: #ffffff; --soft-fg: #3c4258;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144;
+    --accent: #f2a93b; --good: #5fd178; --bad: #ff6b5b; --outline: #f2a93b;
+    --soft-bg: #2a2f40; --soft-fg: #d4d8e6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1118; --panel: #171a25; --panel2: #1f2331; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2c3144;
+  --accent: #f2a93b; --good: #5fd178; --bad: #ff6b5b; --outline: #f2a93b;
+  --soft-bg: #2a2f40; --soft-fg: #d4d8e6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.app { max-width: 1700px; margin: 0 auto; padding-block: 12px 24px; display: grid; gap: 10px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 1.15rem; font-weight: 700; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+code, .mono { font-family: var(--font-mono); font-size: .88em; }
+.note { color: var(--muted); font-size: .85rem; }
+button { font: 500 .84rem var(--font-body); color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topbar { display: grid; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.topbar .title { display: grid; }
+.topbar .title span { font-size: .78rem; color: var(--muted); }
+.sels { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.tsel { display: inline-flex; gap: 6px; align-items: center; font-size: .84rem; color: var(--muted); }
+.tsel select { font: 500 .88rem var(--font-body); color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: 70vw; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+label.chk { display: inline-flex; gap: 4px; align-items: center; font-size: .82rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 10px; align-items: start; }
+@media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.sidepanel { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+@media (max-width: 1100px) { .sidepanel { position: static; max-height: none; } }
+.head { display: grid; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: .85rem; }
+.chip { font: 500 .8rem var(--font-mono); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+/* The 14 shapes in a diamond around the inner brush: ten half-card columns, so Horizontal and Vertical can sit half a step apart */
+.cards { overflow-x: auto; padding-bottom: 4px; }
+.diamond { display: grid; grid-template-columns: repeat(10, var(--col)); gap: var(--gap); width: max-content; margin-inline: auto; }
+.patterns { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 32px; width: max-content; max-width: 100%; margin-inline: auto; }
+.viewbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.viewbox { display: grid; gap: 6px; justify-items: center; }
+.viewbox h3 { font-size: .95rem; color: var(--muted); }
+.viewbox .note { max-width: none; }
+.patternstage { border-radius: 6px; overflow: hidden; outline: 1px solid var(--line); }
+.patternmap { display: block; image-rendering: pixelated; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: transparent; color: var(--muted); margin-bottom: -1px; padding: 5px 12px; }
+.tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); border-color: var(--line); font-weight: 600; }
+.card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px; display: grid; gap: 4px; justify-items: center; align-content: start; min-width: 0; }
+.card.centre { border-color: var(--accent); }
+.card .ttl { justify-self: stretch; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: .82rem; line-height: 18px; white-space: nowrap; overflow: hidden; cursor: help; }
+.card .ttl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px; }
+#tip { position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 6px 24px rgb(0 0 0 / .3); pointer-events: none; display: grid; gap: 4px; }
+#tip canvas { width: 256px; image-rendering: pixelated; border-radius: 4px; }
+.card .ttl b { font-family: var(--font-display); font-weight: 600; }
+.stage { position: relative; flex: none; max-width: 100%; }
+.stage canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.qbox { position: absolute; width: 50%; height: 50%; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.qbox:hover { outline: 1.5px solid rgb(255 255 255 / .7); outline-offset: -2px; border-color: transparent; }
+.qbox.sel { outline: 2.5px solid var(--outline); outline-offset: -2px; }
+.qbox.same:not(.sel) { outline: 2px dashed var(--same); outline-offset: -2px; }
+.qbox[data-q="nw"] { left: 0; top: 0; } .qbox[data-q="ne"] { left: 50%; top: 0; }
+.qbox[data-q="sw"] { left: 0; top: 50%; } .qbox[data-q="se"] { left: 50%; top: 50%; }
+.lk { position: absolute; font: 600 10px/13px var(--font-mono); min-width: 18px; padding: 0 3px; text-align: center; border-radius: 3px; color: var(--badge-fg); border: 1px solid rgb(0 0 0 / .45); pointer-events: none; }
+.lk.soft { background: var(--soft-bg); color: var(--soft-fg); opacity: .88; }
+.lk.nt { border: 1.5px dashed rgb(0 0 0 / .8); }
+.lk.bad { box-shadow: 0 0 0 2px var(--bad); }
+.lk.filled { background: transparent; color: #fff; border: 1px dotted rgb(255 255 255 / .7); text-shadow: 0 0 2px #000; }
+.lk[data-s="left"] { left: 3%; top: 50%; transform: translateY(-50%); }
+.lk[data-s="right"] { right: 3%; top: 50%; transform: translateY(-50%); }
+.lk[data-s="top"] { top: 3%; left: 50%; transform: translateX(-50%); }
+.lk[data-s="bottom"] { bottom: 3%; left: 50%; transform: translateX(-50%); }
+.qtag { position: absolute; inset: 0; display: grid; place-items: center; font: 600 10px/1.15 var(--font-body); color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; pointer-events: none; padding: 0 22px; text-align: center; }
+.xchip { position: absolute; left: 2px; z-index: 2; font: 600 9px/12px var(--font-body); color: #fff; background: #7b4fe0; border-radius: 3px; padding: 0 4px; cursor: pointer; white-space: nowrap; box-shadow: 0 0 0 1px rgb(0 0 0 / .4); }
+.xchip.above { top: 1px; } .xchip.below { bottom: 1px; }
+.xchip:hover { background: #9a74ff; }
+.xchip.static { position: static; display: inline-block; cursor: default; margin-right: 4px; }
+.stacks { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.stackcard { justify-items: center; width: 150px; }
+.stackcard .ttl { flex-direction: column; align-items: center; gap: 0; white-space: normal; text-align: center; line-height: 1.25; cursor: default; }
+.xchip.static-in { left: 50%; transform: translateX(-50%); bottom: 2px; pointer-events: none; opacity: .9; }
+.cyc { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; font: 500 .75rem var(--font-mono); color: var(--muted); }
+.cyc span { display: inline-flex; gap: 4px; align-items: center; }
+.cyc button { padding: 0 7px; line-height: 1.3; }
+.xsum { display: grid; gap: 4px; font-size: .85rem; }
+.xsum button { margin-left: 6px; padding: 1px 8px; }
+.xrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.qn { position: absolute; right: 2px; bottom: 1px; font: 600 9px var(--font-mono); color: #fff; background: rgb(0 0 0 / .6); border-radius: 3px; padding: 0 3px; pointer-events: none; }
+.ctx { width: 100%; image-rendering: pixelated; border-radius: 4px; }
+.thumb { width: 40px; height: 20px; image-rendering: pixelated; border-radius: 2px; }
+.thumb.win { outline: 2px solid var(--outline); }
+.sidepanel table { border-collapse: collapse; font-size: .82rem; width: 100%; }
+.sidepanel td, .sidepanel th { border-bottom: 1px solid var(--line); padding: 2px 6px; text-align: left; }
+.sidepanel th { color: var(--muted); font-weight: 500; }
+.big { width: 100%; image-rendering: pixelated; border-radius: 4px; }
+.slots { display: flex; flex-wrap: wrap; gap: 4px; }
+.slots figure { margin: 0; display: grid; justify-items: center; font: .7rem var(--font-mono); color: var(--muted); }
+.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.legend figure { margin: 0; display: grid; gap: 2px; justify-items: center; font-size: .76rem; }
+.legend svg { width: 100%; max-width: 150px; height: auto; }
+.legend .dg { fill: none; stroke: var(--muted); stroke-width: 1; }
+.sw { display: inline-block; font: 600 .74rem var(--font-mono); padding: 0 5px; border-radius: 3px; color: var(--badge-fg); border: 1px solid rgb(0 0 0 / .35); }
+/* Tile pairs: every tile pair of the transition, ticked when the current tab draws it */
+.pair-panel summary { cursor: pointer; font: 600 .95rem var(--font-display); }
+.pair-panel summary .note { font: 400 .8rem var(--font-body); margin-left: 6px; }
+.pctl { display: flex; gap: 10px; align-items: center; font-size: .8rem; color: var(--muted); margin: 4px 0; }
+#pair-list { max-height: 42vh; overflow: auto; display: grid; gap: 1px; }
+#pair-list h4 { margin: 6px 0 2px; font: 600 .78rem var(--font-body); color: var(--muted); }
+.pair-row { display: grid; grid-template-columns: 14px 40px 36px minmax(0, 1fr); gap: 6px; align-items: center; padding: 2px 4px; border-radius: 5px; cursor: pointer; font-size: .78rem; }
+.pair-row canvas { width: 40px; height: 20px; image-rendering: pixelated; }
+.pair-row .gnum { font-family: var(--font-mono); color: var(--muted); }
+.pair-row.off { opacity: .6; }
+.pair-row.off .dot { color: var(--bad); }
+.pair-row.on .dot { color: var(--good); font-weight: 700; }
+.pair-row:hover, .pair-row.hov { background: var(--panel2); opacity: 1; }
+.pair-row.pin { outline: 1.5px solid var(--accent); }
+.pair-row .where { display: block; color: var(--muted); font-size: .72rem; }
+/* Undrawn pairs dialog: one section per group with a wrapping grid of painting previews */
+#undrawnDlg { width: min(1200px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; overflow: auto; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 48px rgb(0 0 0 / .4); }
+#undrawnDlg::backdrop { background: rgb(0 0 0 / .5); }
+#undrawnDlg .uwrap { padding: 12px 16px 16px; display: grid; gap: 10px; }
+#undrawnDlg .uhead { display: flex; justify-content: space-between; align-items: start; gap: 12px; position: sticky; top: 0; background: var(--bg); padding-block: 4px; z-index: 1; }
+#undrawnDlg .uhead > div { display: grid; }
+#undrawnGroups { display: grid; gap: 12px; }
+.ugroup { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.ugroup header { display: grid; gap: 2px; }
+.ugrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ugroup .ex { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.ugroup .ex canvas { width: 100%; max-width: 288px; image-rendering: pixelated; border-radius: 6px; display: block; }
+.ugroup .uslot { width: 100%; max-width: 288px; aspect-ratio: 288 / 168; display: grid; place-items: center; background: var(--panel2); border-radius: 6px; }
+.ugroup .name { font-weight: 600; color: var(--accent); font-size: .9rem; }
+.ugroup .meta { font-size: .78rem; color: var(--muted); }
+.ulink { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="title"><h1>ISOM Shape Templates</h1><span>The 14 shapes of one transition, filled with the tile pairs whose CV5 groups match each shape quadrant.</span></div>
+    <div class="sels">
+      <label class="tsel">Tileset <select id="ts"></select></label>
+      <label class="tsel">Brush <select id="brush"></select></label>
+      <label class="tsel">Transition <select id="trans"></select></label>
+      <button id="undrawnBtn" title="Every tile pair of this tileset that the current tab draws in no transition, each with a small painting that makes Chkdraft place it">Undrawn pairs</button>
+    </div>
+    <div class="opts">
+      <label class="chk"><input type="checkbox" id="optLinks"> Links</label>
+      <label class="chk" title="The rect grid: the cross between a card's quadrants, the grid on the Pattern tab's brush samples"><input type="checkbox" id="optRects"> Rects</label>
+      <label class="chk" title="The diamond outlines"><input type="checkbox" id="optDiamonds"> Diamonds</label>
+      <label class="chk" title="The shape and brush names on the Pattern tab's brush samples and on junction cards"><input type="checkbox" id="optNames"> Shape names</label>
+      <label class="chk" title="Stack markers: green/red join bars and amber triangles"><input type="checkbox" id="optStacks"> Stack lines</label>
+      <label class="chk" title="Shape quadrant state text (outside, borrowed, unfilled quadrant) and ×N match counts"><input type="checkbox" id="optTags"> Labels</label>
+      <label class="chk" title="The ▲/▼ chips on tile pairs that stack into another transition (click one to open it), and the brush names on other transitions' tile pairs in the overhanging stacks"><input type="checkbox" id="optJumps"> Stack jumps</label>
+      <label class="chk" id="stackWrap" hidden title="Prefer tile pairs that need an overhanging stack above or below the shape (amber triangles). Tile pairs that stack with each other inside a shape (green bar) are always shown."><input type="checkbox" id="optStacked"> Overhanging stacks</label>
+      <label class="chk" id="junctionsWrap" title="Give every junction (four hard links, on the rect two shapes share) a card on the Diamond tabs, even those an overhanging stack already draws"><input type="checkbox" id="optJunctions"> All junctions</label>
+      <label class="chk" title="The slot each tile pair is drawn with">Slot <select id="optSlot"></select></label>
+      <label class="chk">Zoom <select id="optZoom"><option value="fit" selected>Fit</option><option value="32">32 px</option><option value="48">48 px</option><option value="64">64 px</option></select></label>
+    </div>
+  </div>
+  <div class="layout">
+    <div class="pane">
+      <div class="head" id="head"></div>
+      <div class="tabs" id="views" role="tablist" aria-label="Layout"><button role="tab" data-view="diamond" aria-selected="true">Diamond</button><button role="tab" data-view="dstacks" aria-selected="false">Diamond Stacks</button><button role="tab" data-view="sets" aria-selected="false">Pattern</button></div>
+      <div class="cards" id="cards"></div>
+    </div>
+    <div class="pane sidepanel">
+      <details class="pair-panel" open><summary>Tile pairs<span class="note" id="pair-count"></span></summary>
+        <label class="pctl"><input type="checkbox" id="optUndrawn"> Only tile pairs this tab doesn't draw</label>
+        <div id="pair-list"></div>
+      </details>
+      <div id="detail"></div>
+      <h3>Hard links</h3>
+      <p class="note">What each hard link marks on a diamond, after the cv5Dat.xlsx sketches. Soft links (48 and below) just name the plain terrain on that link side.</p>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="undrawnDlg" aria-labelledby="undrawnTitle">
+  <div class="uwrap">
+    <div class="uhead">
+      <div><h2 id="undrawnTitle">Undrawn pairs</h2><span class="note" id="undrawnCount"></span></div>
+      <button id="undrawnClose" aria-label="Close">✕</button>
+    </div>
+    <p class="note">Tile pairs that ISOM can place but the current tab never draws, in any transition of this tileset, from either brush, with Overhanging stacks off or on. A tile pair counts as drawn wherever the Tile pairs list would tick it. Each has a small painting that makes Chkdraft place it: the amber box is the undrawn pair, white diamonds are the brush diamonds painted on the base brush, faint lines the rest of the diamond grid. Paintings are found by a random search (one to six diamonds) and trimmed to the placements the tile pair needs.</p>
+    <div id="undrawnGroups"></div>
+  </div>
+</dialog>
+<script>
+__CORE__
+</script>
+<script>
+__DATA__
+</script>
+<script>
+__APP__
+</script>
+<script>__GLOSSARY__</script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Pillow>=11
+markdown-it-py>=4
+mdit-py-plugins>=0.7

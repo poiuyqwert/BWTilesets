@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISOM reachability: which tile pairs painting can produce</title>
+<!-- Built by tools/build_site.py from research/ISOM-Reachability.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / ISOM reachability: which tile pairs painting can produce</div>
+<h1 id="isom-reachability-which-tile-pairs-painting-can-produce">ISOM reachability: which tile pairs painting can produce</h1>
+<p>ISOM painting picks tile pairs from the CV5 by matching links. This document collects what the experiments found about <em>which</em> tile pairs painting can actually produce, how easily, and what that means for previews, brush samples and tests. Terms are explained in <a href="../docs/ISOM.html">ISOM.md</a>. All experiments use Chkdraft's painting code on the vanilla tilesets.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-every-vanilla-tile-pair-is-reachable">1. Every vanilla tile pair is reachable</a></li><li><a href="#2-nested-rectangles-miss-about-a-third-of-the-tile-pairs">2. Nested rectangles miss about a third of the tile pairs</a></li><li><a href="#3-tile-pairs-that-need-a-third-brush">3. Tile pairs that need a third brush</a></li><li><a href="#4-implications">4. Implications</a></li></ul></nav>
+<hr />
+<h2 id="1-every-vanilla-tile-pair-is-reachable">1. Every vanilla tile pair is reachable</h2>
+<p><strong>Method</strong> (<code>tools/t_cover.js</code>). For each tileset:</p>
+<ul>
+<li>60 maps of 40 × 30 map tiles, each starting as a random brush;</li>
+<li>250 random strokes per map (14,659–15,000 in total): a random brush, a random valid diamond, and a square footprint of brush size 1–3;</li>
+<li>after every stroke, record the left half of every tile pair on the map.</li>
+</ul>
+<p>&quot;Tile pairs&quot; here means the left halves below CV5 group 1024 whose terrain type is greater than 1. Stack variants count separately; random slot choices don't.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>Tile pairs</th>
+<th>Reached by painting</th>
+<th>Last new tile pair found at stroke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>235</td>
+<td>235</td>
+<td>8,844</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>302</td>
+<td>302</td>
+<td>4,242</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>203</td>
+<td>203</td>
+<td>2,671</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>188</td>
+<td>188</td>
+<td>1,187</td>
+</tr>
+<tr>
+<td>Jungle / Desert / Ice / Twilight</td>
+<td>307 each</td>
+<td>307</td>
+<td>8,844</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>No vanilla tile pair is dead data: every one appears through ordinary painting.</li>
+<li>Some tile pairs are <strong>hard to reach</strong>. Badlands and the Jungle family needed close to 9,000 random strokes before the last one appeared, so these tile pairs only show up in quite specific arrangements (§3).</li>
+<li>The earlier audit painting test (every brush onto every other brush, about 2,800 strokes) never produced a <strong>hole</strong>, i.e. a rect with no matching CV5 group (<a href="Vanilla-Tileset-Audit.html">Vanilla-Tileset-Audit.md</a>).</li>
+</ul>
+<h2 id="2-nested-rectangles-miss-about-a-third-of-the-tile-pairs">2. Nested rectangles miss about a third of the tile pairs</h2>
+<p>The navigator's <strong>Map</strong> view (<code>src/prototypes/navigator/overview.js</code>) paints each brush as a rectangle nested inside its parent brush, enlarging rectangles until every brush keeps some area of its own and every transition appears. Measured against §1:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>In the Map view</th>
+<th>Not in it</th>
+<th>Not in it, by terrain type (terrain type: count)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>154 / 235</td>
+<td>81</td>
+<td>35: 19 · 31: 14 · 34: 12 · 20, 21, 27: 8 each · 22, 28: 6 each</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>189 / 302</td>
+<td>113</td>
+<td>20: 24 · 17: 22 · 18: 14 · 21: 13 · 19: 12 · 14, 15: 8 each · 13, 16: 6 each</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>125 / 203</td>
+<td>78</td>
+<td>15: 24 · 12: 21 · 13: 12 · 11: 8 · 10, 14: 6 each · 4: 1</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>127 / 188</td>
+<td>61</td>
+<td>17: 24 · 16: 14 · 15: 7 · 11, 12: 6 each · 13, 14: 2 each</td>
+</tr>
+<tr>
+<td>Jungle family</td>
+<td>216 / 307</td>
+<td>91</td>
+<td>35: 24 · 32, 33: 14 each · 34: 12 · 24: 8 · 23: 7 · 22: 6 · 25, 28, 29: 2 each</td>
+</tr>
+</tbody>
+</table></div>
+<p>A rectangle only ever produces its four straight borders and its four convex points. Nested rectangles never produce:</p>
+<ul>
+<li><strong>inward points and notches</strong> (the JutIn shapes);</li>
+<li><strong>the Horizontal and Vertical strip shapes</strong>;</li>
+<li><strong>many stack variants</strong>, e.g. Twilight CV5 group 60, which only appears under a corner tile pair of a cliff transition;</li>
+<li><strong>transition contacts</strong>, including all the under-cliff tile pairs (§3).</li>
+</ul>
+<p>The largest gaps are always the cliff transitions: the Basin brush's parent transition (24 tile pairs not shown) and the building and high-ground cliff transitions. A complete overview therefore has to be built by <strong>painting</strong> for coverage, as the brush samples are (<a href="Brush-Sample-Layouts.html">Brush-Sample-Layouts.md</a>), not by stacking rectangles.</p>
+<h2 id="3-tile-pairs-that-need-a-third-brush">3. Tile pairs that need a third brush</h2>
+<p>Most of a brush's tile pairs come from painting the brush on its parent brush alone. The exceptions are the <strong>under-cliff tile pairs of the Basin brush template's brushes</strong>. In every tileset, these outer brushes with 45 tile pairs (Water, Tar, Ice, Magma, Space, Low Platform, Bottomless Pit) have stack pairs that only appear where a cliff transition of a neighbouring brush comes down to the shore.</p>
+<p><strong>Twilight example.</strong> Water (terrain type 5) sits on Dirt (terrain type 2); High Dirt (terrain type 3) is another child brush of Dirt. The tile pairs at CV5 groups 560–574 (4 shape pairs and 4 stack pairs) need High Dirt.</p>
+<ul>
+<li><strong>There is always Dirt between Water and High Dirt.</strong> They aren't neighbours in the brush tree, so ISOM always puts two transition diamonds between them: a <code>Dirt / High Dirt</code> cliff diamond next to the High Dirt, and a <code>Water / Dirt</code> shore diamond next to the Water.</li>
+<li><strong>The tile pairs appear only when those two transition diamonds touch.</strong> That happens when the Water diamond is <strong>exactly 3 diamond steps</strong> from the High Dirt diamond, <strong>below</strong> it.
+<ul>
+<li>2 steps or fewer: the later paint overwrites the earlier one.</li>
+<li>4 or more: a Dirt diamond separates them, giving the shore's ordinary tile pairs.</li>
+<li>Below only, because a cliff transition's map tiles hang into the map row below (stack bottom 1), and the shore's tile pair under them must be an under-cliff tile pair with stack top 1. A cliff's upper border has no stack connectors.</li>
+</ul>
+</li>
+<li>Water placements around a single High Dirt diamond (diamond offsets; +y is down):</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Water at</th>
+<th>Tile pairs (CV5 group)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(−3, +3) / (+3, +3)</td>
+<td>564, 572 / 566, 574</td>
+</tr>
+<tr>
+<td>(−4, +2) / (+4, +2)</td>
+<td>568 / 570</td>
+</tr>
+<tr>
+<td>(−2, +4) / (+2, +4)</td>
+<td>560, 564 / 562, 566</td>
+</tr>
+<tr>
+<td>(−1, +5) / (+1, +5)</td>
+<td>560 / 562</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Several Water diamonds around one cliff merge</strong> into one shore and lose tile pairs (a full ring below one cliff only gave 560–566). Getting all 8 by hand takes three separate single-diamond cliffs: one with water at (±3, +3), one at (±4, +2) and one at (±2, +4).</li>
+</ul>
+<p><strong>Evidence from the generated brush samples.</strong> Removing a third brush's strokes from a generated brush sample and recounting shows how many tile pairs depend on it. For the outer brushes of shores, removing the cliff neighbour (High Dirt, High Platform, Floor) lost 8–11 tile pairs, and removing the small inner brush neighbour (Rocky Ground, Crevices, Mud) lost 1–3. Some other brushes also lost a few tile pairs, e.g. Twilight Crushed Rock lost 5 without Basilica and Ashworld Lava 3 without Broken Rock. But the Patch brush template's layout needs no third brush at all, so those losses came from how the generated brush samples happened to be packed. This is approximate, because removing strokes also changes the geometry around them. The brush template layouts confirm it: the Speckle and Patch brush templates use only the B and P role tokens, while the Basin brush template needs exactly one cliff neighbour (<a href="Brush-Sample-Layouts.html#6-results">Brush-Sample-Layouts.md §6</a>).</p>
+<h2 id="4-implications">4. Implications</h2>
+<ul>
+<li><strong>Editors.</strong> A preview or overview of a tileset should be painted for coverage, not laid out as rectangles. The brush template layouts show every tile pair of a brush in 2–216 map tiles.</li>
+<li><strong>Validation.</strong> &quot;Is this CV5 group reachable?&quot; can't be answered from a brush-on-parent-brush test alone. A checker must include transition contacts with a third brush, or use a painting search like §1.</li>
+<li><strong>Tests.</strong> The layouts (or a fixed-seed random painting run) exercise hard-to-reach tile pairs, stack walking and transition contacts in a small map. That makes them good fixtures for a Python port.</li>
+<li><strong>Custom tilesets.</strong> A new tileset that follows the vanilla transition block templates inherits these properties. In particular, each host transition needs under-cliff tile pairs for every cliff transition that can stand on it, or painting will fall back to the host transition's ordinary tile pairs there.</li>
+</ul>
+
+<footer>Built from <code>research/ISOM-Reachability.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>

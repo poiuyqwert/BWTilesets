@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BWTilesets</title>
+<!-- Built by tools/build_site.py from README.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs">BWTilesets</div>
+<h1 id="bwtilesets">BWTilesets</h1>
+<p>Research into StarCraft tilesets and ISOM terrain painting, for PyMS's tileset format and its tileset editor (PyTILE): how ISOM works, what it means for the file format and the editor, browser prototypes of a new editor, and the minimal brush sample layouts.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#explainers">Explainers</a></li><li><a href="#prototypes">Prototypes</a></li><li><a href="#docs">Docs</a></li><li><a href="#research">Research</a></li><li><a href="#plans">Plans</a></li><li><a href="#repository-layout">Repository layout</a></li><li><a href="#setup">Setup</a></li><li><a href="#building-the-site">Building the site</a></li><li><a href="#regenerating-data-and-rerunning-tools">Regenerating data and rerunning tools</a></li></ul></nav>
+<p>The interactive explainers and prototypes come first. The writing behind them is in markdown, in three folders: <code>docs/</code> for reference, <code>research/</code> for studies and what they found, and <code>plans/</code> for proposed changes to PyMS. All of it is built into <code>site/</code>, which GitHub Pages serves.</p>
+<h2 id="explainers">Explainers</h2>
+<p>Hand-written interactive pages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="explainers/ISOM.html">ISOM, Diamond by Diamond</a></td>
+<td>Interactive explainer of how ISOM works, on real Twilight data, with a paint-and-step sandbox.</td>
+</tr>
+<tr>
+<td><a href="explainers/remove-hardcoding.html">Removing Hardcoded Terrain</a></td>
+<td>Visual summary of the removing-hardcoding findings.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="prototypes">Prototypes</h2>
+<p>Single-file pages built from <code>src/prototypes/</code> and <code>data/generated/</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="prototypes/TerrainNavigator.html">Terrain Navigator</a></td>
+<td>Tileset editor prototype: terrain navigator views plus brush and transition editors, all 8 tilesets.</td>
+</tr>
+<tr>
+<td><a href="prototypes/IsomSamplePainter.html">ISOM Sample Painter</a></td>
+<td>Paint brush samples with a live tile pair checklist; import/export maps and brush template layouts.</td>
+</tr>
+<tr>
+<td><a href="prototypes/ShapeTemplates.html">Shape Templates</a></td>
+<td>Pick a tileset, brush and transition and see its 14 shape templates filled with the tile pairs that match each shape quadrant, with links, LinkIds and stack variants. The Pattern tab replays a Sample Painter brush sample from <code>data/maps/</code> on any transition, and the Undrawn pairs button lists every tile pair no transition draws, each with a small painting that makes Chkdraft place it.</td>
+</tr>
+<tr>
+<td><a href="prototypes/CV5GroupLayout.html">CV5 Group Layout</a></td>
+<td>Every CV5 group below 1024 of a tileset as a strip of its real megatiles, with one of 11 colour schemes overlaid; hover a megatile to see what relates to it.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="docs">Docs</h2>
+<p>Reference: the settled vocabulary and how ISOM works.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/glossary.html">Glossary</a></td>
+<td>The settled terrain and tileset vocabulary (tileset files, map terrain, ISOM, PyTILE): one entry per term, with the names it replaces. Use these terms in all terrain and tileset work, not only ISOM.</td>
+</tr>
+<tr>
+<td><a href="docs/ISOM.html">ISOM</a></td>
+<td>Reference: how ISOM works (from Chkdraft's code), the CV5 fields as ISOM uses them, and the original PyTILE recommendations.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="research">Research</h2>
+<p>Studies of the vanilla tilesets and the map editors' code: each gives its method and what it found.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Study</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="research/Vanilla-Tileset-Audit.html">Vanilla tileset audit</a></td>
+<td>What holds (and what doesn't) across every vanilla tileset.</td>
+</tr>
+<tr>
+<td><a href="research/CV5-Group-Layout.html">CV5 group layout</a></td>
+<td>Where each kind of CV5 group sits in the vanilla files: the five sections, the transition block templates and the add-on transition blocks, plus the colour schemes of the CV5 Group Layout page.</td>
+</tr>
+<tr>
+<td><a href="research/ISOM-Reachability.html">ISOM reachability</a></td>
+<td>Which tile pairs painting can produce, why rectangle layouts miss a third of them, and the under-cliff tile pairs.</td>
+</tr>
+<tr>
+<td><a href="research/Brush-Sample-Layouts.html">Brush sample layouts</a></td>
+<td>The minimal brush samples: brush templates, role tokens, the optimizer, results and file formats.</td>
+</tr>
+<tr>
+<td><a href="research/batches.html">Brush templates</a></td>
+<td>Brushes of all tilesets grouped into brush templates, each sharing one brush sample layout (generated by <code>tools/batches.js</code>).</td>
+</tr>
+<tr>
+<td><a href="research/ScmDraft-Comparison.html">ScmDraft comparison</a></td>
+<td>ScmDraft 2's ISOM code compared with Chkdraft.</td>
+</tr>
+<tr>
+<td><a href="research/remove-hardcoding.html">Removing hardcoding</a></td>
+<td>How much of the editors' hardcoded terrain data can come from the tileset files instead: the adjacency map rule (CV5 links plus a stack test, matches all 8 vanilla adjacency maps), the other tables, and what has to stay.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plans">Plans</h2>
+<p>Proposed changes to PyMS, built on the research. None are implemented yet.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="plans/Tileset-FileFormat-Changes.html">Tileset file format changes</a></td>
+<td>Proposed changes to PyMS's <code>FileFormats/Tileset</code>.</td>
+</tr>
+<tr>
+<td><a href="plans/PyTILE-Redesign.html">PyTILE redesign</a></td>
+<td>Improving PyTILE, or building a new tileset editor from scratch.</td>
+</tr>
+<tr>
+<td><a href="plans/Tileset-PyMOD-Plan.html">Tileset PyMOD plan</a></td>
+<td>Earlier plan for building tilesets from source folders in PyMOD.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="repository-layout">Repository layout</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/</code></td>
+<td>Reference, in markdown: the glossary and how ISOM works.</td>
+</tr>
+<tr>
+<td><code>research/</code></td>
+<td>The studies, in markdown. <code>research/images/</code> holds the images they show (the CV5 group layout strips from <code>tools/cv5_group_layout.py</code>).</td>
+</tr>
+<tr>
+<td><code>plans/</code></td>
+<td>Proposed changes to PyMS, in markdown.</td>
+</tr>
+<tr>
+<td><code>src/core.js</code></td>
+<td>The JavaScript port of Chkdraft's ISOM logic, shared by the pages, the generator and the optimizer.</td>
+</tr>
+<tr>
+<td><code>src/prototypes/&lt;page&gt;/</code></td>
+<td>Templates and scripts of each prototype page.</td>
+</tr>
+<tr>
+<td><code>src/explainers/</code></td>
+<td>The hand-written explainer pages.</td>
+</tr>
+<tr>
+<td><code>src/docs_template.html</code></td>
+<td>The page template the markdown files are rendered into.</td>
+</tr>
+<tr>
+<td><code>data/tables.json</code></td>
+<td>Chkdraft's hardcoded terrain-type tables and adjacency maps for the 8 tilesets (<code>mc/sc.h</code>), transcribed.</td>
+</tr>
+<tr>
+<td><code>data/maps/</code></td>
+<td>Brush Sample Painter map files.</td>
+</tr>
+<tr>
+<td><code>data/generated/</code></td>
+<td>Generated data the pages and tools load: <code>data_all.js</code> (tileset data and art, from the tileset files), <code>group_layout_data.js</code>, <code>samples.json</code> (generated brush samples), <code>batches.json</code> (brush templates). Committed, because the tileset files they come from are not.</td>
+</tr>
+<tr>
+<td><code>data/optimizer/layouts/</code></td>
+<td>The minimal layout for each brush template, in role tokens, with the brushes it was verified on.</td>
+</tr>
+<tr>
+<td><code>data/optimizer/progress/</code></td>
+<td>Resumable optimizer state per brush template / map size / seed, and <code>run.log</code>.</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>Every script that extracts, generates, analyses or builds.</td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td>What GitHub Pages serves. Generated by <code>tools/build_site.py</code>: never edit it by hand.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="setup">Setup</h2>
+<ul>
+<li>Python 3 with <code>pip install -r requirements.txt</code> (Pillow, markdown-it-py, mdit-py-plugins).</li>
+<li>Node 24 (<code>.tool-versions</code>).</li>
+<li>For the scripts that read the game's tileset files: a folder of tileset files (CV5, VF4, VX4, VR4, WPE, …) extracted from the StarCraft MPQs, passed as the first argument or set as <code>TILESET_DIR</code>.</li>
+</ul>
+<h2 id="building-the-site">Building the site</h2>
+<pre><code class="language-bash">python3 tools/build_site.py                  # everything: glossary, docs, explainers, prototypes
+python3 tools/build_site.py docs shapes      # only some parts: glossary docs explainers navigator painter shapes group_layout
+</code></pre>
+<p><code>build_site.py</code> renders <code>README.md</code> to <code>site/index.html</code> and each markdown file in <code>docs/</code>, <code>research/</code> and <code>plans/</code> to the same folder under <code>site/</code>, with links between markdown files rewritten to the built pages. <code>docs/glossary.md</code> is built by <code>tools/build_glossary.py</code>, which also rewrites the glossary's &quot;Renamed from&quot; index and writes the glossary term tooltips (<code>site/assets/glossary-terms.js</code>) that every page uses. Commit <code>site/</code> with the sources it was built from; <code>.github/workflows/pages.yml</code> publishes it as is.</p>
+<h2 id="regenerating-data-and-rerunning-tools">Regenerating data and rerunning tools</h2>
+<pre><code class="language-bash">python3 tools/extract_all.py &lt;tileset dir&gt;         # tileset files + data/tables.json -&gt; data/generated/data_all.js (art as WebP)
+python3 tools/cv5_group_layout.py &lt;tileset dir&gt;    # CV5 group layout study: prints the findings, writes research/images/group_layout/ and data/generated/group_layout_data.js
+python3 tools/derive_adjacency.py &lt;tileset dir&gt;    # rebuild each adjacency map from CV5 links and diff it against the hardcoded one
+</code></pre>
+<pre><code class="language-bash">node tools/gen_samples.js [tileset] [out.json]     # generated brush samples -&gt; data/generated/samples.json, all tilesets by default (slow); N/NX/NH/ONLY/SEED env vars tune it
+node tools/t_samples.js                            # check every brush sample holds every tile pair
+node tools/t_cover.js [tileset]                    # how many tile pairs the navigator's Map view shows compared with random painting
+node tools/review.js &lt;map.json&gt;                    # coverage and an ASCII diamond map for a painter export
+node tools/stack_rule.js                           # test whether stack breaks, null tiles and two-way stacks explain the hardcoded exclusions
+node tools/batches.js                              # recompute data/generated/batches.json and research/batches.md (the brush templates)
+node tools/run_batches.js                          # optimize + verify every brush template without a layout yet (resumable)
+node tools/batch_opt.js &lt;batch&gt; &lt;W&gt; &lt;H&gt; &lt;seed&gt; &lt;iters&gt;   # one optimizer job for one brush template; rerun to resume or extend
+</code></pre>
+<ul>
+<li>After regenerating anything in <code>data/generated/</code>, rebuild the site.</li>
+<li>To re-optimize a brush template, delete its file from <code>data/optimizer/layouts/</code>. Its existing <code>data/optimizer/progress/</code> files are resumed, not restarted.</li>
+</ul>
+
+<footer>Built from <code>README.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: 'docs/glossary.html' });</script>
+</body>
+</html>

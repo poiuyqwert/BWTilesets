@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Removing hardcoded terrain data from the map editor</title>
+<!-- Built by tools/build_site.py from research/remove-hardcoding.md with src/docs_template.html. Edit the markdown, then rebuild. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef0f6; --panel: #ffffff; --panel2: #e4e7f0; --fg: #1a1d2b; --muted: #5a6078; --line: #cdd1df;
+  --accent: #b86a00; --link: #0a7f8c; --chip: #e9ecf4;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+    --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131c; --panel: #191c28; --panel2: #222636; --fg: #e3e6f0; --muted: #9aa0b8; --line: #2f3447;
+  --accent: #f2a93b; --link: #45c4d1; --chip: #262a3b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 920px; margin: 0 auto; padding-block: 24px 80px; }
+.crumbs { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 24px; }
+.crumbs a { color: var(--muted); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; scroll-margin-top: 16px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; margin: 0 0 16px; }
+h2 { font-size: 1.5rem; font-weight: 600; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.15rem; font-weight: 600; margin: 28px 0 8px; }
+h4 { font-size: 1rem; font-weight: 600; margin: 20px 0 6px; }
+p, ul, ol, pre, blockquote, .table-wrap { margin: 0 0 14px; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+a { color: var(--link); text-underline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+pre code { background: none; padding: 0; font-size: 0.86rem; overflow-wrap: normal; }
+strong { font-weight: 600; }
+blockquote { border-left: 3px solid var(--accent); background: var(--panel); padding: 10px 16px; border-radius: 0 8px 8px 0; color: var(--muted); }
+blockquote p:last-child { margin: 0; }
+img { max-width: 100%; image-rendering: pixelated; }
+hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: none; }
+th { font-family: var(--font-display); font-weight: 600; background: var(--panel2); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 0 0 24px; font-size: 0.92rem; }
+nav.toc ul { margin: 0; padding: 0; list-style: none; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--link); text-decoration: underline; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+<div class="crumbs"><a href="../index.html">BWTilesets</a> / Removing hardcoded terrain data from the map editor</div>
+<h1 id="removing-hardcoded-terrain-data-from-the-map-editor">Removing hardcoded terrain data from the map editor</h1>
+<p>Every ISOM map editor (StarEdit, ScmDraft, Chkdraft) carries per-tileset terrain tables in its code. Because of that, a tileset only gets ISOM painting if it is laid out like one of the 8 vanilla tileset kinds. This document works out how much of that data can be read from the tileset files instead, how to do it, and what has to stay hardcoded.</p>
+<nav class="toc" aria-label="Contents"><ul><li><a href="#1-summary">1. Summary</a></li><li><a href="#2-removing-terraintypemap">2. Removing <code>terrainTypeMap</code></a></li><li><a href="#3-the-other-hardcoded-data">3. The other hardcoded data</a></li><li><a href="#4-what-remains">4. What remains</a></li><li><a href="#5-reproducing">5. Reproducing</a></li></ul></nav>
+<p>How ISOM works is explained in <a href="../docs/ISOM.html">ISOM.md</a>. The hardcoded tables are described in its §4.</p>
+<p>Paths: <code>mc/</code> is <code>Chkdraft/src/mapping_core/</code>, and <code>BWTilesets/</code> is this repository. Everything here was checked on all 8 vanilla tilesets.</p>
+<hr />
+<h2 id="1-summary">1. Summary</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hardcoded data (<code>mc/sc.h:3348-3852</code>)</th>
+<th>What it is for</th>
+<th>Can it come from the tileset files?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terrainTypeMap</code> (the adjacency map)</td>
+<td>Which terrain types may border each other; picks where propagation searches first</td>
+<td><strong>Yes.</strong> CV5 links plus a stack test reproduce every vanilla adjacency map exactly (§2).</td>
+</tr>
+<tr>
+<td>Which terrain types are brushes and which are transitions</td>
+<td>The <code>N/2</code> split of <code>TerrainTypeInfo</code></td>
+<td><strong>Yes.</strong> Brushes are the terrain types whose groups have four equal soft links (§3.1).</td>
+</tr>
+<tr>
+<td>Each transition's outer and inner brush</td>
+<td>Joins transitions to brushes</td>
+<td><strong>Already derived.</strong> Chkdraft reads it from the CV5 (§3.2).</td>
+</tr>
+<tr>
+<td><code>TerrainTypeInfo.linkId</code></td>
+<td>Matching brushes across diamonds</td>
+<td><strong>Yes.</strong> Any distinct number per brush paints identically; the brush's CV5 soft link works (§3.3).</td>
+</tr>
+<tr>
+<td><code>TerrainTypeInfo.isomValue</code></td>
+<td>The value saved in every map's <code>ISOM</code> section</td>
+<td><strong>No.</strong> It is a file-format numbering that existing maps depend on (§3.4).</td>
+</tr>
+<tr>
+<td><code>TerrainTypeInfo.name</code></td>
+<td>Brush names in the UI</td>
+<td><strong>No.</strong> No tileset file holds names (§3.5).</td>
+</tr>
+<tr>
+<td><code>TerrainTypeInfo.brushSortOrder</code></td>
+<td>Brush order in the UI</td>
+<td><strong>No</strong>, but it is only a UI preference (§3.5).</td>
+</tr>
+<tr>
+<td><code>defaultBrushIndex</code></td>
+<td>Brush for new maps</td>
+<td><strong>No.</strong> Only 5 of 8 match an obvious rule (§3.6).</td>
+</tr>
+<tr>
+<td>The 14 shape templates, hard link codes, LinkIds 255–258</td>
+<td>ISOM's geometry</td>
+<td>Not tileset data. These are engine constants and stay in code (§3.7).</td>
+</tr>
+</tbody>
+</table></div>
+<p>What has to stay per tileset is small: the ISOM value of each terrain type, plus brush names, sort order and default brush (§4).</p>
+<hr />
+<h2 id="2-removing-terraintypemap">2. Removing <code>terrainTypeMap</code></h2>
+<h3 id="21-what-it-does">2.1 What it does</h3>
+<p><code>terrainTypeMap</code> is a compressed adjacency list per tileset (<code>mc/sc.h:3398</code> for Badlands): each terrain type followed by the terrain types that may sit directly next to it. At load, <code>populateTerrainTypeMap</code> (<code>mc/sc.cpp:1762-1804</code>) expands it into the N×N first-step table: &quot;first step from terrain type A toward terrain type B&quot;. Propagation uses that table to decide which transition to try first when a painted brush meets old terrain (<code>findBestMatchIsomValue</code>, <code>mc/scenario.cpp:7980-7999</code>).</p>
+<p>All values in it are terrain types (CV5 word 0), never links. Desert, Ice and Twilight reuse Jungle's adjacency map.</p>
+<h3 id="22-the-rule">2.2 The rule</h3>
+<p>Two terrain types may border each other when they share a brush and their map tiles still fit together where they meet:</p>
+<ol>
+<li><strong>A brush may touch every transition it is part of.</strong></li>
+<li><strong>A transition may touch its two brushes.</strong></li>
+<li><strong>Two transitions may touch when they share a brush</strong>, unless painting them next to each other:
+<ul>
+<li>leaves a cliff transition's face rows hanging over a map row that has no under-cliff tile pair for them,</li>
+<li>draws a null tile where a group's stack expects a real megatile, or</li>
+<li>makes their face rows run into each other: a stack crosses from each transition into the other.</li>
+</ul>
+</li>
+</ol>
+<p>The first two parts, and the &quot;share a brush&quot; part of the third, come from CV5 links alone. The three exceptions come from CV5 stack connectors and slots, and they can only be found by painting test scenes.</p>
+<h3 id="23-computing-it">2.3 Computing it</h3>
+<ol>
+<li><strong>Find the brushes and transitions</strong> (§3.1), and each transition's outer and inner brush (§3.2).</li>
+<li><strong>List the candidates.</strong> Every brush with every transition that uses it, every transition with its two brushes, and every two transitions that share a brush.</li>
+<li><strong>Test each transition pair that shares brush X.</strong> Let A and B be their other brushes.
+<ul>
+<li>Paint scenes on a small map (32×24 map tiles) filled with X. In each, paint a blob of A and a blob of B close together, using an adjacency map built from steps 1–2 that lets every candidate touch.</li>
+<li>Vary the arrangement (6 layouts: one above the other, next to each other, and a wider gap, each both ways), the blob size (1–3 diamonds), the paint order and the random seed (3 seeds). That makes 108 scenes; keep the ones where the two transitions actually touch (72 per transition pair on vanilla data).</li>
+<li>In each kept scene, check the converted map tiles:
+<ul>
+<li><strong>Stack break:</strong> a map tile whose stack bottom is not matched by the stack top of the map tile below it, or the reverse.</li>
+<li><strong>Hole:</strong> a map tile whose rect's link key found no CV5 group (map tile 0).</li>
+<li><strong>Null tile:</strong> a map tile showing megatile 0, the null tile, from a group that has other, real megatiles. A stack reuses one slot number from top to bottom, so a group with fewer filled slots than the rest of its stack draws null tiles. Groups made only of null tiles, such as Space Platform's Space brush, draw them on purpose.</li>
+<li><strong>Stacks crossing transitions:</strong> a map tile of one transition whose stack bottom continues into a map tile of the other transition with the matching stack top. Count them for each direction.</li>
+</ul>
+</li>
+<li><strong>Exclude the transition pair</strong> if any scene has a stack break, hole or null tile, or if stacks cross in both directions. Stacks crossing one way are fine: that is a cliff transition hanging onto the other transition's under-cliff tile pairs.</li>
+</ul>
+</li>
+<li><strong>Write the adjacency lists</strong> in the compressed format and expand them with <code>populateTerrainTypeMap</code> unchanged. On vanilla data the order inside a list does not change the expanded table, so any order works.</li>
+</ol>
+<p><code>BWTilesets/tools/stack_rule.js</code> does step 3 for every vanilla tileset and compares each verdict with the hardcoded adjacency map.</p>
+<h3 id="24-results">2.4 Results</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>Transition pairs</th>
+<th>Hardcoded adjacency map excludes</th>
+<th>Rule matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands</td>
+<td>17</td>
+<td>1</td>
+<td>17/17</td>
+</tr>
+<tr>
+<td>Space Platform</td>
+<td>29</td>
+<td>7</td>
+<td>29/29</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>9</td>
+<td>0</td>
+<td>9/9</td>
+</tr>
+<tr>
+<td>Ashworld</td>
+<td>13</td>
+<td>0</td>
+<td>13/13</td>
+</tr>
+<tr>
+<td>Jungle</td>
+<td>23</td>
+<td>2</td>
+<td>23/23</td>
+</tr>
+<tr>
+<td>Desert</td>
+<td>23</td>
+<td>2</td>
+<td>23/23</td>
+</tr>
+<tr>
+<td>Ice</td>
+<td>23</td>
+<td>2</td>
+<td>23/23</td>
+</tr>
+<tr>
+<td>Twilight</td>
+<td>23</td>
+<td>2</td>
+<td>23/23</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The rule agrees with the hardcoded adjacency map on all 160 transition pairs: it allows all 144 allowed transition pairs and excludes all 16 excluded ones.</li>
+<li>The expanded N×N first-step table built from the rule equals Chkdraft's for every tileset, with 0 differing cells.</li>
+<li>The direction check was repeated with blobs placed at a slant from each other, blobs up to 4 diamonds and 5 seeds (1,420 scenes per transition pair). No allowed transition pair ever had stacks crossing both ways.</li>
+</ul>
+<p>Why each of the 16 exclusions holds:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Transition pairs (terrain types)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A face row hangs over a map row with no under-cliff tile pair (stack breaks in 42 of 72 scenes, up to 24 map tiles)</td>
+<td>Badlands 27–31 (<code>Dirt / Asphalt</code> with <code>Asphalt / Structure</code>); Jungle family 23–32 and 24–33 (the Temple, Compound, Outpost and Basilica walls); Space Platform 17–19, 18–19, 18–21, 19–20</td>
+</tr>
+<tr>
+<td>Null tiles, and the face rows run into each other</td>
+<td>Space Platform 17–18 (the Low Platform and Rusty Pit transitions), 18–20 (the Rusty Pit and Space transitions)</td>
+</tr>
+<tr>
+<td>The face rows run into each other</td>
+<td>Space Platform 17–20 (the Low Platform and Space transitions)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="25-rules-that-were-tried-and-rejected">2.5 Rules that were tried and rejected</h3>
+<ul>
+<li><strong>CV5 links alone</strong> (every two transitions that share a brush may touch). This adds 16 transition pairs that the hardcoded adjacency map leaves out.</li>
+<li><strong>VF4 ground heights and walkability.</strong> The rule was &quot;a flat transition from a walkable brush to X may not touch a cliff transition rising from X&quot;. It removes 9 of the 16 extra transition pairs, but none of Space Platform's 7, where cliff transitions of identical heights are treated differently. It also wrongly excludes Ice terrain types 34–35 (<code>Ice / Snow</code> with <code>Snow / High Snow</code>), which paints cleanly because the shore has under-cliff tile pairs for the cliff transition.</li>
+<li><strong>Stack breaks without null tiles or the direction check.</strong> This leaves Space Platform 17–18, 17–20 and 18–20 allowed.</li>
+<li><strong>Other transition contact measurements</strong>, taken over every transition pair from all five tileset files. None of these separates Space Platform 17–20 from the allowed transition pairs:
+<ul>
+<li>VF4: walkable height steps, ramps, blocks sight minitile flags, tiny walkable islands;</li>
+<li>CV5: group flags height steps, groups of unrelated terrain types, megatile and group adjacencies never seen when a transition is painted alone;</li>
+<li>painting: brush erosion;</li>
+<li>VX4/VR4/WPE: pixel seams between map tiles. 17–20 scores only slightly above the allowed transition pairs, too close to use.</li>
+</ul>
+</li>
+</ul>
+<h3 id="26-limits">2.6 Limits</h3>
+<ul>
+<li><strong>The rule needs the ISOM engine.</strong> Step 3 paints scenes, so the adjacency map can only be built by an editor that already has painting. No purely static test was found: every transition reuses the same stack connectors (0–3), so whether two stacks meet depends on the geometry.</li>
+<li><strong>The scenes are not exhaustive.</strong> A custom tileset could have a problem that only shows in a layout the scenes don't cover. The wider 1,420-scene run agreed with the 108-scene one on all vanilla data.</li>
+<li><strong>ScmDraft keeps its own table.</strong> ScmDraft hardcodes <code>terrainTypeMap</code> and the isomLinks rows (<a href="ScmDraft-Comparison.html">ScmDraft-Comparison.md</a> §3), so a custom tileset that changes the derived adjacency map paints differently there. Note that its compatibility rule lists stack variants as free to change, but stack connectors now feed the adjacency map.</li>
+<li><strong>The Jungle family is built separately.</strong> Desert, Ice and Twilight share Jungle's hardcoded adjacency map. Built from their own CV5s, each gives the same adjacency map as Jungle.</li>
+</ul>
+<hr />
+<h2 id="3-the-other-hardcoded-data">3. The other hardcoded data</h2>
+<h3 id="31-brushes-and-transitions">3.1 Brushes and transitions</h3>
+<p><code>TerrainTypeInfo</code> splits its N entries in half: terrain types <code>1..N/2</code> are brushes and the rest are transitions. The CV5 shows the same split directly:</p>
+<ul>
+<li>A <strong>brush</strong>'s groups have four equal soft links (1–48).</li>
+<li>A <strong>transition</strong>'s groups mix soft and hard links.</li>
+<li>Terrain types 0 and 1 are not ISOM terrain (1 is doodads).</li>
+</ul>
+<p>On all 8 tilesets this finds exactly the brushes and transitions that have a nonzero <code>isomValue</code> in the tables.</p>
+<p>N and the <code>N/2</code> split still matter, but only through the ISOM value numbering: entry 0's ISOM value and terrain type <code>N/2+1</code> (whose ISOM value is 0) set where two of the three propagation scans start (<a href="../docs/ISOM.html">ISOM.md</a> §6). They come with the numbering in §3.4.</p>
+<h3 id="32-outer-and-inner-brush">3.2 Outer and inner brush</h3>
+<p>Chkdraft already finds which two brushes a transition joins from the CV5 (<code>populateLinkIdsToSolidBrushes</code>, <code>mc/sc.cpp:4369-4504</code>):</p>
+<ul>
+<li>The <strong>outer brush</strong> is the brush whose brush link equals the left link of the EdgeNW NE shape quadrant.</li>
+<li>The <strong>inner brush</strong> is the brush whose brush link equals the right link of the EdgeNW SE shape quadrant.</li>
+</ul>
+<p>Nothing about this is hardcoded.</p>
+<h3 id="33-linkids">3.3 LinkIds</h3>
+<ul>
+<li><strong>What they are.</strong> Each brush has a LinkId (1–254). Propagation compares the LinkIds of touching quadrants of neighbouring diamonds, only for equality.</li>
+<li><strong>Why any numbering works.</strong> LinkIds are never saved in maps, so the numbers themselves don't matter.</li>
+<li><strong>Checked.</strong> I gave every brush a new, distinct LinkId and repainted 20 random 40-stroke maps per tileset. They gave the same ISOM data as the vanilla LinkIds in every run.</li>
+<li><strong>What to do.</strong> Use each brush's own CV5 soft link as its LinkId:
+<ul>
+<li>On all 8 tilesets the brushes' soft links are distinct, and they lie in 1–48, so they never collide with 255–258.</li>
+<li>No numbering step or table is needed: Chkdraft already reads that link when it builds the brush's solid isomLinks row (<code>generateIsomLinks</code>, <code>mc/sc.cpp</code>).</li>
+<li>The soft-link numbering itself was not run through the 20-map test above. It qualifies because it is distinct per brush.</li>
+</ul>
+</li>
+<li><strong>The vanilla LinkIds are just editor numbers.</strong> They are not the soft links: Badlands Dirt, High Dirt, Water and Mud have LinkIds 1, 2, 3, 4 but soft links 1, 4, 5, 15. They follow ISOM value order only in Installation and Ashworld.</li>
+<li><strong>What stays.</strong> The four same-type LinkIds 255–258 (<code>TRBL_NW</code>, <code>TRBL_SE</code>, <code>TLBR_NE</code>, <code>TLBR_SW</code>) are part of the shape templates, not tileset data.</li>
+</ul>
+<h3 id="34-isom-values">3.4 ISOM values</h3>
+<p>The ISOM value (<code>isomValue</code>) is the number written into bits 4–14 of each rect side of every rect (<code>IsomRect</code>) in a map's <code>ISOM</code> section (<a href="../docs/ISOM.html">ISOM.md</a> §2). It is also the index of an isomLinks row:</p>
+<ul>
+<li>brushes get one solid isomLinks row each;</li>
+<li>transitions get 14 consecutive shape isomLinks rows, one per shape;</li>
+<li>the gaps between them are pad isomLinks rows.</li>
+</ul>
+<p>It cannot be derived:</p>
+<ul>
+<li><strong>Existing maps depend on it.</strong> A map saved by StarEdit, ScmDraft or Chkdraft only reloads correctly with the same numbering.</li>
+<li><strong>It doesn't follow the CV5.</strong> In Badlands, transitions first appear in the CV5 in the terrain type order 34, 35, 20, 21, 28, …, but their ISOM values follow 34, 35, 20, 28, 21, …. The gaps differ per tileset (Space Platform has pad isomLinks rows 3, 5–7 and 15–23).</li>
+</ul>
+<p>Rules that were tried on all 8 tilesets and don't reproduce it (Jungle, Desert, Ice and Twilight share one terrain-type table):</p>
+<ul>
+<li><strong>Brushes by terrain type, by brush link, or by vanilla LinkId.</strong> None matches. In Badlands, the brushes with ISOM values 1–9 have terrain types 2, 3, 5, 6, 14, 15, 7, 18, 4 and brush links 1, 4, 5, 2, 10, 11, 3, 14, 15.</li>
+<li><strong>Transitions by the larger ISOM value of their two brushes.</strong> This holds for Space Platform and Installation only. It fails in Badlands (<code>Dirt / Asphalt</code> comes after <code>Dirt / Rocky Ground</code> and <code>High Dirt / High Grass</code>), in Ashworld, and in the Jungle family (terrain type 28, whose brushes' larger ISOM value is 6, comes before terrain type 29, whose larger one is 5).</li>
+<li><strong>Entry 0's ISOM value.</strong> It is usually the isomLinks row right after the last brush's (Badlands 10, Installation 8, Ashworld 9, Jungle family 14). Space Platform is the exception: its entry 0 is 3, a pad isomLinks row between brushes.</li>
+</ul>
+<p>What to do:</p>
+<ul>
+<li><strong>Vanilla tilesets:</strong> keep one list per tileset of the ISOM value of each terrain type. This is the only terrain data that can't be dropped.</li>
+<li><strong>New tilesets:</strong> a numbering can be generated, for example brushes in terrain-type order and then 14 isomLinks rows per transition. Maps made that way are only readable by editors that generate the same numbering.</li>
+</ul>
+<h3 id="35-brush-names-and-sort-order">3.5 Brush names and sort order</h3>
+<ul>
+<li><strong>Names.</strong> No tileset file contains brush names; the CV5 only has numbers. Transition names can be generated as &quot;Outer / Inner&quot;, as the JS port does. Brush names have to come from somewhere else: a table per tileset, or a small file shipped with a custom tileset.</li>
+<li><strong>Sort order.</strong> It only orders the brush list. Without data, brushes can be listed in ISOM value order or in brush-tree order (each brush under its parent brush).</li>
+</ul>
+<h3 id="36-default-brush">3.6 Default brush</h3>
+<p><code>defaultBrushIndex</code> is the brush a new map is filled with. It is a design choice, not a property of the terrain. Choosing the brush with the most transitions matches 5 of the 8 vanilla defaults:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tileset</th>
+<th>Hardcoded default</th>
+<th>Brush with the most transitions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Badlands, Space Platform, Ashworld, Ice, Twilight</td>
+<td>(same)</td>
+<td>(same)</td>
+</tr>
+<tr>
+<td>Installation</td>
+<td>Floor</td>
+<td>Substructure</td>
+</tr>
+<tr>
+<td>Jungle</td>
+<td>Jungle</td>
+<td>Dirt</td>
+</tr>
+<tr>
+<td>Desert</td>
+<td>Sand Dunes</td>
+<td>Dirt</td>
+</tr>
+</tbody>
+</table></div>
+<p>So keep it per tileset, and fall back to the root brush for a new tileset.</p>
+<h3 id="37-engine-constants">3.7 Engine constants</h3>
+<p>These describe how ISOM works, not any tileset. They are the same in every editor and every tileset, so they stay in code:</p>
+<ul>
+<li>the 14 shape templates (<code>mc/sc.h:3161-3285</code>) and their order;</li>
+<li>the hard link codes 49–56 and the soft-link limit (48);</li>
+<li>LinkIds 255–258;</li>
+<li>the quadrant flags layout (<code>EdgeFlags</code>);</li>
+<li>the 1024-group limit for ISOM groups.</li>
+</ul>
+<hr />
+<h2 id="4-what-remains">4. What remains</h2>
+<p>After §2 and §3, the hardcoded terrain data per tileset shrinks to:</p>
+<ol>
+<li><strong>ISOM values</strong>, one per terrain type, needed to read and write maps.</li>
+<li><strong>Brush names</strong>, for the UI.</li>
+<li><strong>Brush sort order and default brush</strong>, which are optional preferences with fallbacks.</li>
+</ol>
+<p>Everything else comes from the CV5:</p>
+<ul>
+<li>brushes and transitions;</li>
+<li>outer and inner brushes;</li>
+<li>LinkIds (each brush's soft link);</li>
+<li>the isomLinks rows (as Chkdraft already does);</li>
+<li>the adjacency map (§2).</li>
+</ul>
+<p>The tileset kind (which of the 8 vanilla tilesets it is) is only needed to pick the remaining lists. A custom tileset could carry them in a small sidecar file next to the CV5.</p>
+<hr />
+<h2 id="5-reproducing">5. Reproducing</h2>
+<p>From <code>tools/</code>, after <code>data/generated/data_all.js</code> has been built (<code>extract_all.py</code>, see the <a href="../index.html">README</a>):</p>
+<pre><code class="language-bash">node stack_rule.js
+</code></pre>
+<p>It prints the per-tileset scores above.</p>
+<p><code>tools/derive_adjacency.py</code> shows the CV5-links-only adjacency map and how it differs from the hardcoded one.</p>
+
+<footer>Built from <code>research/remove-hardcoding.md</code> by <code>tools/build_site.py</code>. The markdown is the source; edit it and rebuild.</footer>
+</main>
+<script src="../assets/glossary-terms.js"></script>
+<script>GlossaryTerms.init({ href: '../docs/glossary.html' });</script>
+</body>
+</html>
