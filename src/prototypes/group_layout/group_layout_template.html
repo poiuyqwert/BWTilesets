@@ -90,7 +90,7 @@ kbd { font: 11px var(--font-mono); border: 1px solid var(--line); border-radius:
   <div class="seg" id="schemes" role="group" aria-label="Colour scheme"></div>
   <label class="ctl">Zoom <input type="range" id="zoom" min="1" max="32" value="16"><output id="zoomval"></output></label>
   <button id="fit" class="btn" title="Zoom so the shown CV5 groups exactly fill the strip's width">Fit width</button>
-  <label class="ctl"><input type="checkbox" id="hidepadding"> hide padding groups</label>
+  <label class="ctl"><input type="checkbox" id="hidepadding" checked> hide padding groups</label>
   <label class="ctl">Colour overlay <input type="range" id="alpha" min="0" max="100" value="60"><output id="alphaval"></output></label>
   <label class="ctl"><input type="checkbox" id="showlines" checked> transition block lines</label>
   <label class="ctl">Go to CV5 group <input type="number" id="goto" min="0"></label>
@@ -137,7 +137,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // focus / hover / pinned are {g: group (column), x: slot (row)}
 // fit: the zoom was set by Fit width, so it is refitted when the shown width changes; zoom can then be fractional
-const state = { ts: null, scheme: 'role', zoom: 16, alpha: 0.6, hidePadding: false, fit: false, hover: null, pinned: null, legend: null, legendPinned: null, highlight: null };
+const state = { ts: null, scheme: 'role', zoom: 16, alpha: 0.6, hidePadding: true, fit: false, hover: null, pinned: null, legend: null, legendPinned: null, highlight: null };
 const store = { get(k) { try { return localStorage.getItem('cv5layout.' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('cv5layout.' + k, v); } catch (e) {} } };
 
 // ---- data helpers
@@ -337,7 +337,7 @@ function setTileset(i) {
   store.set('tileset', i);
   $('tileset').value = i;
   $('goto').max = state.ts.count - 1;
-  if (state.fit) fitWidth(); else render();
+  fitWidth();
 }
 function setScheme(s) {
   state.scheme = s; state.legend = state.legendPinned = null;
@@ -535,7 +535,7 @@ function fitWidth() {
 }
 $('fit').addEventListener('click', fitWidth);
 $('hidepadding').addEventListener('change', e => {
-  state.hidePadding = e.target.checked; store.set('hideUnused', e.target.checked ? '1' : '');
+  state.hidePadding = e.target.checked; store.set('hideUnused', e.target.checked ? '1' : '0');
   if (state.pinned && state.pinned.g >= shown()) state.pinned = null;
   if (state.fit) fitWidth(); else render();
 });
@@ -561,7 +561,7 @@ for (const [s, info] of Object.entries(LAYOUT.schemes)) {
 }
 $('tileset').addEventListener('change', e => setTileset(+e.target.value));
 state.zoom = Math.max(1, Math.min(MAX_ZOOM, +(store.get('zoom') || 16))); $('zoom').value = state.zoom;
-state.hidePadding = !!store.get('hideUnused'); $('hidepadding').checked = state.hidePadding;
+state.hidePadding = (store.get('hideUnused') ?? '1') === '1'; $('hidepadding').checked = state.hidePadding;
 state.alpha = +(store.get('alpha') ?? 60) / 100; $('alpha').value = Math.round(state.alpha * 100);
 const savedScheme = store.get('scheme');
 state.scheme = LAYOUT.schemes[savedScheme] ? savedScheme : 'role';
